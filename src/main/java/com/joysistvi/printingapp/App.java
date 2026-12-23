@@ -67,7 +67,7 @@ public class App {
         this.serviceView = new ServiceView(console, catalogService);
         this.orderView = new OrderView(console, orderService, customerService, catalogService);
         this.paymentView = new PaymentView(console, paymentService, orderService);
-        this.reportView = new ReportView(console, reportService);
+        this.reportView = new ReportView(console, reportService, orderService);
     }
 
     public static void main(String[] args) {
