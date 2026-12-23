@@ -1,22 +1,28 @@
 package com.joysistvi.printingapp.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Represents one payment made for an order.
+ * The staff member who encoded the payment is recorded through userId.
+ */
 public class Payment {
+
     private int id;
     private int orderId;
     private int userId;
-    private Double amount;
+    private BigDecimal amount;
     private LocalDateTime paidAt;
+
+    // Display-only helper fields loaded through joins when needed.
+    private String staffUsername;
+    private String customerName;
 
     public Payment() {
     }
 
-    public Payment(int id,
-            int orderId,
-            int userId,
-            Double amount,
-            LocalDateTime paidAt) {
+    public Payment(int id, int orderId, int userId, BigDecimal amount, LocalDateTime paidAt) {
         this.id = id;
         this.orderId = orderId;
         this.userId = userId;
@@ -48,11 +54,11 @@ public class Payment {
         this.userId = userId;
     }
 
-    public Double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(Double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 
@@ -62,5 +68,21 @@ public class Payment {
 
     public void setPaidAt(LocalDateTime paidAt) {
         this.paidAt = paidAt;
+    }
+
+    public String getStaffUsername() {
+        return staffUsername;
+    }
+
+    public void setStaffUsername(String staffUsername) {
+        this.staffUsername = staffUsername;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
     }
 }

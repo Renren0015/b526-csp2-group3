@@ -2,7 +2,15 @@ package com.joysistvi.printingapp.model;
 
 import java.time.LocalDateTime;
 
+/**
+ * Represents a staff or owner account.
+ * The password field contains a BCrypt password hash, not plain text.
+ */
 public class User {
+
+    public static final String ROLE_ADMIN = "ADMIN";
+    public static final String ROLE_STAFF = "STAFF";
+
     private int id;
     private String username;
     private String password;
@@ -14,13 +22,8 @@ public class User {
     public User() {
     }
 
-    public User(int id,
-            String username,
-            String password,
-            String email,
-            String role,
-            LocalDateTime createdAt,
-            boolean archived) {
+    public User(int id, String username, String password, String email, String role,
+            LocalDateTime createdAt, boolean archived) {
         this.id = id;
         this.username = username;
         this.password = password;
@@ -84,5 +87,9 @@ public class User {
 
     public void setArchived(boolean archived) {
         this.archived = archived;
+    }
+
+    public boolean isAdmin() {
+        return ROLE_ADMIN.equalsIgnoreCase(role);
     }
 }

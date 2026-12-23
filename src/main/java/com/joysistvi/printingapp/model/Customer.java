@@ -1,6 +1,11 @@
 package com.joysistvi.printingapp.model;
 
+/**
+ * Represents a customer of the printing shop.
+ * Customers do not log in; staff members manage their records.
+ */
 public class Customer {
+
     private int id;
     private String name;
     private String contactNumber;
@@ -9,10 +14,7 @@ public class Customer {
     public Customer() {
     }
 
-    public Customer(int id,
-            String name,
-            String contactNumber,
-            boolean archived) {
+    public Customer(int id, String name, String contactNumber, boolean archived) {
         this.id = id;
         this.name = name;
         this.contactNumber = contactNumber;

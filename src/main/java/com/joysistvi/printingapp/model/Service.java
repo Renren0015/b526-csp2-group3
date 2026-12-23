@@ -1,20 +1,23 @@
 package com.joysistvi.printingapp.model;
 
+import java.math.BigDecimal;
+
+/**
+ * Represents one printable product or service, such as T-Shirt, Mug, or Sticker.
+ * The base price/cost are the starting values before options are added.
+ */
 public class Service {
+
     private int id;
     private String name;
-    private Double basePrice;
-    private Double baseCost;
+    private BigDecimal basePrice;
+    private BigDecimal baseCost;
     private boolean archived;
 
     public Service() {
     }
 
-    public Service(int id,
-            String name,
-            Double basePrice,
-            Double baseCost,
-            boolean archived) {
+    public Service(int id, String name, BigDecimal basePrice, BigDecimal baseCost, boolean archived) {
         this.id = id;
         this.name = name;
         this.basePrice = basePrice;
@@ -38,19 +41,19 @@ public class Service {
         this.name = name;
     }
 
-    public Double getBasePrice() {
+    public BigDecimal getBasePrice() {
         return basePrice;
     }
 
-    public void setBasePrice(Double basePrice) {
+    public void setBasePrice(BigDecimal basePrice) {
         this.basePrice = basePrice;
     }
 
-    public Double getBaseCost() {
+    public BigDecimal getBaseCost() {
         return baseCost;
     }
 
-    public void setBaseCost(Double baseCost) {
+    public void setBaseCost(BigDecimal baseCost) {
         this.baseCost = baseCost;
     }
 
