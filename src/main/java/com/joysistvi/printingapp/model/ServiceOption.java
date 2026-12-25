@@ -1,24 +1,30 @@
 package com.joysistvi.printingapp.model;
 
+import java.math.BigDecimal;
+
+/**
+ * Represents one selectable option for a service.
+ * Examples: SIZE = Large, MATERIAL = Cotton, PRINT_TYPE = DTF.
+ */
 public class ServiceOption {
+
+    public static final String TYPE_SIZE = "SIZE";
+    public static final String TYPE_MATERIAL = "MATERIAL";
+    public static final String TYPE_PRINT_TYPE = "PRINT_TYPE";
+
     private int id;
     private int serviceId;
     private String optionType;
     private String name;
-    private Double addPrice;
-    private Double addCost;
+    private BigDecimal addPrice;
+    private BigDecimal addCost;
     private boolean archived;
 
     public ServiceOption() {
     }
 
-    public ServiceOption(int id,
-            int serviceId,
-            String optionType,
-            String name,
-            Double addPrice,
-            Double addCost,
-            boolean archived) {
+    public ServiceOption(int id, int serviceId, String optionType, String name,
+            BigDecimal addPrice, BigDecimal addCost, boolean archived) {
         this.id = id;
         this.serviceId = serviceId;
         this.optionType = optionType;
@@ -60,19 +66,19 @@ public class ServiceOption {
         this.name = name;
     }
 
-    public Double getAddPrice() {
+    public BigDecimal getAddPrice() {
         return addPrice;
     }
 
-    public void setAddPrice(Double addPrice) {
+    public void setAddPrice(BigDecimal addPrice) {
         this.addPrice = addPrice;
     }
 
-    public Double getAddCost() {
+    public BigDecimal getAddCost() {
         return addCost;
     }
 
-    public void setAddCost(Double addCost) {
+    public void setAddCost(BigDecimal addCost) {
         this.addCost = addCost;
     }
 

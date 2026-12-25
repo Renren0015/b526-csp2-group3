@@ -1,8 +1,20 @@
 package com.joysistvi.printingapp.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Represents one printing order.
+ * Some fields are display-only values loaded through SQL joins, such as
+ * customerName and serviceName. paidAmount and balance are computed values.
+ */
 public class Order {
+
+    public static final String STATUS_PENDING = "PENDING";
+    public static final String STATUS_PRINTING = "PRINTING";
+    public static final String STATUS_READY = "READY";
+    public static final String STATUS_CLAIMED = "CLAIMED";
+
     private int id;
     private int customerId;
     private int userId;
@@ -11,44 +23,24 @@ public class Order {
     private int materialOptionId;
     private int printOptionId;
     private int quantity;
-    private Double unitPrice;
-    private Double unitCost;
-    private Double totalAmount;
+    private BigDecimal unitPrice;
+    private BigDecimal unitCost;
+    private BigDecimal totalAmount;
     private String status;
     private LocalDateTime createdAt;
     private boolean archived;
 
-    public Order() {
-    }
+    // Display and computed fields. These are not separate columns in the orders table.
+    private String customerName;
+    private String staffUsername;
+    private String serviceName;
+    private String sizeOptionName;
+    private String materialOptionName;
+    private String printOptionName;
+    private BigDecimal paidAmount = BigDecimal.ZERO.setScale(2);
+    private BigDecimal balance = BigDecimal.ZERO.setScale(2);
 
-    public Order(int id,
-            int customerId,
-            int userId,
-            int serviceId,
-            int sizeOptionId,
-            int materialOptionId,
-            int printOptionId,
-            int quantity,
-            Double unitPrice,
-            Double unitCost,
-            Double totalAmount,
-            String status,
-            LocalDateTime createdAt,
-            boolean archived) {
-        this.id = id;
-        this.customerId = customerId;
-        this.userId = userId;
-        this.serviceId = serviceId;
-        this.sizeOptionId = sizeOptionId;
-        this.materialOptionId = materialOptionId;
-        this.printOptionId = printOptionId;
-        this.quantity = quantity;
-        this.unitPrice = unitPrice;
-        this.unitCost = unitCost;
-        this.totalAmount = totalAmount;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.archived = archived;
+    public Order() {
     }
 
     public int getId() {
@@ -115,27 +107,27 @@ public class Order {
         this.quantity = quantity;
     }
 
-    public Double getUnitPrice() {
+    public BigDecimal getUnitPrice() {
         return unitPrice;
     }
 
-    public void setUnitPrice(Double unitPrice) {
+    public void setUnitPrice(BigDecimal unitPrice) {
         this.unitPrice = unitPrice;
     }
 
-    public Double getUnitCost() {
+    public BigDecimal getUnitCost() {
         return unitCost;
     }
 
-    public void setUnitCost(Double unitCost) {
+    public void setUnitCost(BigDecimal unitCost) {
         this.unitCost = unitCost;
     }
 
-    public Double getTotalAmount() {
+    public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
     }
 
@@ -161,5 +153,69 @@ public class Order {
 
     public void setArchived(boolean archived) {
         this.archived = archived;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getStaffUsername() {
+        return staffUsername;
+    }
+
+    public void setStaffUsername(String staffUsername) {
+        this.staffUsername = staffUsername;
+    }
+
+    public String getServiceName() {
+        return serviceName;
+    }
+
+    public void setServiceName(String serviceName) {
+        this.serviceName = serviceName;
+    }
+
+    public String getSizeOptionName() {
+        return sizeOptionName;
+    }
+
+    public void setSizeOptionName(String sizeOptionName) {
+        this.sizeOptionName = sizeOptionName;
+    }
+
+    public String getMaterialOptionName() {
+        return materialOptionName;
+    }
+
+    public void setMaterialOptionName(String materialOptionName) {
+        this.materialOptionName = materialOptionName;
+    }
+
+    public String getPrintOptionName() {
+        return printOptionName;
+    }
+
+    public void setPrintOptionName(String printOptionName) {
+        this.printOptionName = printOptionName;
+    }
+
+    public BigDecimal getPaidAmount() {
+        return paidAmount;
+    }
+
+    public void setPaidAmount(BigDecimal paidAmount) {
+        this.paidAmount = paidAmount;
+    }
+
+    public BigDecimal getBalance() {
+        return balance;
+    }
+
+    public void setBalance(BigDecimal balance) {
+        this.balance = balance;
     }
 }

@@ -1,276 +1,373 @@
-# 🎵 RecordingStudioConsoleApp
+# Digital Printing Order and Costing System — Java Console Version
 
-A Java console application for managing a recording studio's catalog of **artists, albums, songs, users, and playlists**. Built with **JDBC and MySQL** using a **3-tier architecture**, as my final project for the **Programming (Java) NC III** course.
+This is the **Version 2 finished Java console solution** for Group 3 Capstone Project 2. It implements the official group specification using Java, JDBC, MySQL/MariaDB, and a 3-tier architecture.
 
----
+## 1. Main purpose
 
-## Table of Contents
+The system helps a small digital printing shop record customer orders, compute prices and balances, track production status, record payments, and review sales/profit reports.
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Project Structure](#project-structure)
-- [Database Design](#database-design)
-- [Use Cases](#use-cases)
-- [Getting Started](#getting-started)
-- [Running the App](#running-the-app)
-- [Sample Usage](#sample-usage)
-- [Design Decisions](#design-decisions)
-- [Troubleshooting](#troubleshooting)
-- [Author](#author)
+Customers do **not** log in. Staff or the owner encodes customer and order information.
 
----
+## 2. Technologies used
 
-## Features
+- Java 17
+- JDBC
+- MySQL/MariaDB through XAMPP
+- Maven
+- BCrypt password hashing through `jbcrypt`
+- Console/terminal user interface
 
-- **Full CRUD** for Artists, Albums, Songs, Playlists, and Users
-- **One playlist per user** (enforced by a `UNIQUE` constraint on `playlists.user_id`)
-- **Soft delete (archive / restore)** for all five records
-- **Search** by keyword (Songs, Artists, Albums, Users, Playlists)
-- **Login and registration** with BCrypt password hashing
-- **Role-based access control**:
-  - `USER`: browse the catalog, search songs, and manage their own playlist
-  - `ADMIN`: manage Artists, Albums, Songs, Users, and Playlists, plus their own playlist
-- **Many-to-many playlists**: add and remove songs, with duplicates blocked
-- **Console UX**: aligned tables, Enter to keep the current value when updating, Y/N confirmation before archive, delete, and remove, and management lists shown again after changes
-- **Account safety**: admins cannot archive, delete, or demote their own account
-- **SQL injection safe**: queries with input use `PreparedStatement`
+## 3. 3-tier architecture
 
----
-
-## Tech Stack
-
-| Area | Technology |
-|---|---|
-| Language | Java 17 |
-| Database | MySQL 8.x or MariaDB |
-| Data access | JDBC (`PreparedStatement`, try-with-resources) |
-| Build tool | Maven |
-| Password hashing | jBCrypt (`org.mindrot:jbcrypt`) |
-| IDE (recommended) | IntelliJ IDEA |
-
----
-
-## Architecture
-
-![Three-tier application architecture](screenshots/architecture-diagram.png)
-
-```
-Presentation (cliview)   Scanner input, System.out output
-        │
-     Service              Validation and business rules
-        │
-    Repository                    JDBC and SQL
-        │
-      MySQL
+```text
+cliview (Presentation Tier)
+   menus, input, output
+        ↓
+service (Business Logic Tier)
+   validation, computation, rules
+        ↓
+repository (Data Tier)
+   JDBC SQL operations
+        ↓
+MySQL/MariaDB database
 ```
 
-| Tier | Responsibility |
-|---|---|
-| **Presentation** | Show menus, read input, display results |
-| **Service** | Validate data, enforce rules, report validation errors |
-| **Repository** | Run SQL, map rows to objects, report SQL errors |
+Supporting packages:
 
-The `model` and `config` packages are shared. `App.java` wires the layers with constructor injection (Repository → Service → View).
+- `model` — data objects such as `Order`, `Payment`, `Service`, `ServiceOption`, and `User`
+- `config` — database connection
 
----
+## 4. Database design
 
-## Project Structure
+The system uses the normalized group specification:
 
-```
-b526-csp1-tejada-lauren
-├── pom.xml
-├── database
-│   └── studio_db.sql
-└── src/main/java/com/joysistvi/recordingapp
-    ├── App.java
-    ├── config
-    │   └── DbConnection.java
-    ├── model          # Artist, Album, Song, Playlist, User
-    ├── cliview        # ArtistView, AlbumView, SongView, PlaylistView, UserView
-    ├── service        # interface + Impl for each entity
-    └── repository     # interface + Impl for each entity
-```
+- `users` — owner/staff accounts
+- `customers` — customer names and contact numbers
+- `services` — base service price and cost
+- `service_options` — size, material, and print-type choices with additional price/cost
+- `orders` — customer order, selected service/options, quantity, final price/cost, total, and status
+- `payments` — payments connected to orders and encoded by a user
 
----
+### Design documents
 
-## Database Design
+- [Entity Relationship Diagram](docs/erd.md)
+- [Use Case Diagram](docs/use-case-diagram.md)
+- [Sample Showcase Guide](docs/sample-showcase.md)
 
-**Database name:** `studio_db`
+### Important computation
 
-```mermaid
-erDiagram
-    ARTISTS ||--o{ ALBUMS : creates
-    ALBUMS ||--o{ SONGS : contains
-    USERS ||--o| PLAYLISTS : "has one"
-    PLAYLISTS ||--o{ PLAYLIST_SONGS : contains
-    SONGS ||--o{ PLAYLIST_SONGS : "appears in"
+```text
+unit price = service base price
+           + size additional price
+           + material additional price
+           + print type additional price
+
+total amount = unit price × quantity
+
+balance = total amount - sum of payments
 ```
 
-| Table | Columns |
-|---|---|
-| `artists` | `id`, `name`, `is_archived` |
-| `albums` | `id`, `name`, `year`, `artist_id` (FK), `is_archived` |
-| `songs` | `id`, `title`, `genre`, `length` (text, e.g. `3:45`), `album_id` (FK), `is_archived` |
-| `users` | `id`, `username` (unique), `password` (BCrypt hash), `email` (unique), `role`, `created_at`, `is_archived` |
-| `playlists` | `id`, `name`, `date_created`, `user_id` (FK, unique), `is_archived` |
-| `playlist_songs` | `playlist_id` (FK), `song_id` (FK), composite primary key, `ON DELETE CASCADE` |
+The database does **not** store balance as a column. It is computed from payment records so the payment total and balance cannot become inconsistent.
 
----
+### Database name
 
-![Database entity relationship diagram](screenshots/database-erd.png)
+This version uses:
 
-## Use Cases
+```text
+printing_db_v2
+```
 
-![Recording Studio application use case diagram](screenshots/use_case_diagram.png)
+This is intentional. It prevents the Version 2 group specification from damaging or conflicting with the Version 1 `printing_db` database.
 
-**Both actors:** Login, browse and manage their own playlist
+## 5. Database setup
 
-**User:** Register account, browse artists, albums, and songs, search songs, add and remove songs in own playlist
-
-**Admin:** Manage artists, albums, songs, users, and playlists (including archive and restore)
-
-Self-registration always creates a `USER` account.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- JDK 17 or newer
-- MySQL 8.x (or MariaDB/XAMPP) running on port 3306
-- Maven 3.8+ (or the one bundled with IntelliJ IDEA)
-- Git
-
-### 1. Clone the repository
+1. Open XAMPP.
+2. Start **MySQL/MariaDB**.
+3. Open Terminal.
+4. Run:
 
 ```bash
-git clone https://github.com/Renren0015/b526-csp1-tejada-lauren.git
-cd b526-csp1-tejada-lauren
+cd "/Users/berabear/Documents/Capstone_Projects/capstone_2/version2-group-specification/finished-solution/java-console-app"
+/Applications/XAMPP/xamppfiles/bin/mysql -u root < database/printing_db.sql
 ```
 
-### 2. Create the database
+Optional demonstration customers/orders/payments:
 
 ```bash
-mysql -u root -p < database/studio_db.sql
+/Applications/XAMPP/xamppfiles/bin/mysql -u root < database/sample_data.sql
 ```
 
-In phpMyAdmin, use **Import** and choose `database/studio_db.sql`. If an older `studio_db` exists, back it up and drop it first.
+Expected sample report totals:
 
-### 3. Configure the connection
-
-Edit `src/main/java/com/joysistvi/recordingapp/config/DbConnection.java`:
-
-```java
-private final static String URL = "jdbc:mysql://localhost:3306/studio_db";
-private final static String USERNAME = "root";
-private final static String PASSWORD = "";
+```text
+Total orders: 3
+Total sales: PHP 4400.00
+Payments collected: PHP 3100.00
+Unpaid balance: PHP 1300.00
+Estimated cost: PHP 2680.00
+Estimated profit: PHP 1720.00
 ```
 
-Never commit a real password to GitHub.
+Important: `printing_db.sql` recreates only `printing_db_v2`. Do not run it if you want to keep existing Version 2 records.
 
-### 4. Demo accounts (local testing only)
+## 6. Demo accounts
 
 | Username | Password | Role |
 |---|---|---|
-| `admin` | `admin123` | ADMIN |
-| `user1` to `user4` | `user123` | USER |
-| `renren` | `ren1234` | USER |
+| `owner` | `admin123` | `ADMIN` |
+| `staff01` | `staff123` | `STAFF` |
 
----
+Public registration creates a **STAFF** account only. This prevents a new user from giving themselves owner access.
 
-## Running the App
+## 7. How to run in IntelliJ IDEA
 
-### Option A: IntelliJ IDEA
+1. Open IntelliJ IDEA.
+2. Choose **Open**.
+3. Select the `java-console-app` folder.
+4. Let Maven load the dependencies.
+5. Open:
 
-1. Open the project and let Maven import the dependencies.
-2. Run `App.java`.
-3. To enable screen clearing, turn on **Run Configuration → Modify options → Emulate terminal in output console**.
-
-### Option B: Runnable JAR
-
-The Maven Shade Plugin bundles the dependencies into one JAR.
-
-```bash
-mvn clean package
-java -jar target/b526-csp1-tejada-lauren-1.0-SNAPSHOT.jar
+```text
+src/main/java/com/joysistvi/printingapp/App.java
 ```
 
-### Option C: IntelliJ Artifacts
+6. Click the green run button beside `main`.
 
-1. **File → Project Structure → Artifacts → + → JAR → From modules with dependencies**, then select `App` as the main class.
-2. **Build → Build Artifacts → Build**.
-3. In a terminal, go to the folder under `out\artifacts` and run `java -jar <name>.jar`.
+## 8. Startup menu
 
----
-
-## Sample Usage
-
-![User walkthrough](screenshots/user_walkthrough.png)
-
-```
-=== RECORDING STUDIO APP ===
-1. Login
-2. Register Account
-3. Exit
-
-=== USER DASHBOARD ===
-1. Browse Artists, Albums, Songs
-2. Search Songs
-3. Manage Playlist
-4. Add / Remove Songs in Playlist
-0. Logout
-
-Playlist: Heartbreak Hours
-
------ Current Songs in Playlist -----
-+-------+------------------------+-----------------+----------+----------------------+
-| ID    | Title                  | Genre           | Length   | Album                |
-+-------+------------------------+-----------------+----------+----------------------+
-| 3     | Pagtingin              | OPM             | 4:04     | Limasawa Street      |
-| 4     | Pare Ko                | Rock            | 3:59     | Eraserheads Album    |
-| 5     | Ligaya                 | Rock            | 4:08     | Eraserheads Album    |
-+-------+------------------------+-----------------+----------+----------------------+
+```text
+[1] Login
+[2] Register Staff Account
+[0] Exit
 ```
 
----
+### Login
 
-## Design Decisions
+Enter an existing username and password. The system checks the BCrypt password hash.
 
-- **Role stored as `VARCHAR`** (`USER` or `ADMIN`) to keep the code simple.
-- **Archive before delete**: records can be hidden and restored.
-- **BCrypt for passwords**: the app never stores plain-text passwords.
-- **Interfaces for services and repositories** so implementations can be swapped.
-- **Song length stored as text** for simplicity.
-- **Cascade on `playlist_songs`**: deleting a song or playlist also removes its links.
+### Register Staff Account
 
----
+Creates a new staff account after asking for:
 
-## Troubleshooting
+- username
+- email
+- password
+- password confirmation
 
-| Problem | Fix |
-|---|---|
-| `No suitable driver found` | Run the shaded JAR or run `App.java` from IntelliJ |
-| `Access denied for user 'root'` | Check `USERNAME` and `PASSWORD` in `DbConnection.java` |
-| `Unknown database 'studio_db'` | Import `database/studio_db.sql` |
-| `Unknown column 'is_archived'` | Your database is old. Back it up, drop it, and import `studio_db.sql` |
-| `Communications link failure` | Start MySQL on port 3306 |
-| Screen does not clear in IntelliJ | Enable **Emulate terminal in output console** |
-| `mvn` is not recognized | Add Maven's `bin` folder to `PATH` |
+Duplicate usernames and emails are rejected.
 
----
+## 9. Admin dashboard
 
-## Author
+```text
+[1] Manage Customers
+[2] Manage Services and Options
+[3] Manage Orders
+[4] Manage Payments
+[5] Manage User Accounts
+[6] View Sales and Profit Report
+[0] Logout
+```
 
-**Lauren Tejada**
-Student, Programming (Java) NC III, Joysis Tech Voc Inc.
-GitHub: [@Renren0015](https://github.com/Renren0015) | B526
+The admin/owner has full access.
 
----
+## 10. Staff dashboard
 
-## Acknowledgements
+```text
+[1] Manage Customers
+[2] View Service Catalog
+[3] Manage Orders
+[4] Manage Payments
+[0] Logout
+```
 
-- Course instructor: Pogi na Instructor Mr. Jareth Ronquillo, Joysis Tech Voc Inc.
+Staff can perform daily shop operations but cannot manage user accounts, view profit reports, or permanently delete important records.
 
-![Sir Jareth Ronquillo](images/sir_jareth.jpg)
+## 11. Customer management
+
+Available operations:
+
+- add customer
+- view active customers
+- search customers
+- update customer
+- archive customer — admin only
+- view archived customers — admin only
+- restore customer — admin only
+- permanently delete customer — admin only
+
+Validation:
+
+- name must be 2–100 characters
+- contact number may contain digits, spaces, `+`, dashes, and parentheses
+- contact number must be 7–20 characters if provided
+
+## 12. Services and options
+
+Each service has:
+
+- service name
+- base selling price
+- base production cost
+
+Each service option has:
+
+- service owner
+- option type: `SIZE`, `MATERIAL`, or `PRINT_TYPE`
+- option name
+- additional price
+- additional cost
+
+Example:
+
+```text
+T-Shirt base price: PHP 150.00
+DTF print type addition: PHP 50.00
+Final unit price: PHP 200.00
+```
+
+Admin operations:
+
+- add/update/archive/restore/delete services
+- add/update/archive/restore/delete service options
+
+Staff can view the active catalog so they can choose correct options when creating orders.
+
+## 13. Order management
+
+Available operations:
+
+- create order
+- view active orders
+- search orders by customer
+- view order details
+- update status
+- archive/restore/delete orders — admin only
+
+Order statuses:
+
+```text
+PENDING   - order was encoded but production has not started
+PRINTING  - order is currently being produced
+READY     - order is ready for pickup
+CLAIMED   - customer already received the order
+```
+
+Important rule: an order cannot become `CLAIMED` while it still has a balance. A claimed order is treated as completed and its status/payments can no longer be changed.
+
+## 14. Payment management
+
+Available operations:
+
+- record payment
+- view payment history
+- correct payment amount — admin only
+- delete payment — admin only
+
+Validation and safety rules:
+
+- payment must be greater than zero
+- payment cannot exceed the remaining balance
+- initial down payment cannot exceed the order total
+- payments for a claimed order cannot be changed
+- payment correction cannot make total payments exceed the order total
+
+## 15. Sales and profit report
+
+Admin-only report fields:
+
+```text
+Total Orders
+Total Sales
+Payments Collected
+Unpaid Balance
+Estimated Cost
+Estimated Profit
+```
+
+Profit formula:
+
+```text
+estimated profit = total sales - estimated production cost
+```
+
+This is an estimate because the system uses encoded production cost values. It does not include rent, electricity, salaries, tax, or other business expenses.
+
+## 16. Archive, restore, and delete
+
+- **Archive** hides a record from normal active use without deleting it.
+- **Restore** returns an archived record to active use.
+- **Delete** permanently removes a record.
+
+Permanent deletion may fail when the record is still needed by another record. For example, a customer or user used by existing orders should not be deleted because that would damage transaction history.
+
+## 17. Validation and security implemented
+
+- BCrypt password hashing
+- compatibility rehashing for old plaintext group records after successful login
+- prepared statements to reduce SQL injection risk
+- duplicate username/email checking
+- password confirmation checking
+- role-based menus
+- public registration limited to staff
+- protection for the last active admin account
+- self-archive/self-delete protection
+- customer input validation
+- money validation with maximum two decimal places
+- service/option matching validation
+- overpayment protection
+- claimed-order protection
+- transactional order creation with initial payment
+
+## 18. Scope
+
+This system covers:
+
+- account registration and login
+- customer management
+- service/price/cost catalog management
+- order creation and status tracking
+- payment recording/history
+- sales and profit reporting
+- archive/restore/delete administration
+
+## 19. Limitations
+
+- console-based only; no GUI windows
+- no printed receipt or invoice layout
+- no real inventory of raw materials
+- no supplier management
+- no expense tracking outside production cost
+- no customer login portal
+- no email verification in the Java console version
+- no automatic database backup/restore inside the program
+- passwords are visible while typing in many terminal/IDE environments
+- designed for one local MySQL/MariaDB server, not multi-branch networking
+
+## 20. Verification performed
+
+The finished solution was compiled and tested for:
+
+- owner login
+- staff login
+- invalid login rejection
+- staff registration
+- duplicate username rejection
+- password mismatch rejection
+- customer creation/update/validation
+- correct option matching
+- order total computation
+- initial down payment
+- payment recording
+- overpayment rejection
+- payment correction/deletion
+- claiming prevention while balance remains
+- successful claiming after full payment
+- payment locking after claiming
+- sales/profit report totals
+- archive, restore, and delete flows
+
+The verification harness ended with:
+
+```text
+CRUD_HARNESS_PASS
+```

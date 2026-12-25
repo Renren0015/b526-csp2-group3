@@ -1,29 +1,18 @@
 package com.joysistvi.printingapp.model;
 
+import java.math.BigDecimal;
+
+/**
+ * Holds computed totals for the owner sales and profit report.
+ */
 public class SalesReport {
+
     private int totalOrders;
-    private Double totalSales;
-    private Double paymentsCollected;
-    private Double unpaidBalance;
-    private Double estimatedCost;
-    private Double estimatedProfit;
-
-    public SalesReport() {
-    }
-
-    public SalesReport(int totalOrders,
-            Double totalSales,
-            Double paymentsCollected,
-            Double unpaidBalance,
-            Double estimatedCost,
-            Double estimatedProfit) {
-        this.totalOrders = totalOrders;
-        this.totalSales = totalSales;
-        this.paymentsCollected = paymentsCollected;
-        this.unpaidBalance = unpaidBalance;
-        this.estimatedCost = estimatedCost;
-        this.estimatedProfit = estimatedProfit;
-    }
+    private BigDecimal totalSales = BigDecimal.ZERO.setScale(2);
+    private BigDecimal paymentsCollected = BigDecimal.ZERO.setScale(2);
+    private BigDecimal unpaidBalance = BigDecimal.ZERO.setScale(2);
+    private BigDecimal estimatedCost = BigDecimal.ZERO.setScale(2);
+    private BigDecimal estimatedProfit = BigDecimal.ZERO.setScale(2);
 
     public int getTotalOrders() {
         return totalOrders;
@@ -33,43 +22,43 @@ public class SalesReport {
         this.totalOrders = totalOrders;
     }
 
-    public Double getTotalSales() {
+    public BigDecimal getTotalSales() {
         return totalSales;
     }
 
-    public void setTotalSales(Double totalSales) {
+    public void setTotalSales(BigDecimal totalSales) {
         this.totalSales = totalSales;
     }
 
-    public Double getPaymentsCollected() {
+    public BigDecimal getPaymentsCollected() {
         return paymentsCollected;
     }
 
-    public void setPaymentsCollected(Double paymentsCollected) {
+    public void setPaymentsCollected(BigDecimal paymentsCollected) {
         this.paymentsCollected = paymentsCollected;
     }
 
-    public Double getUnpaidBalance() {
+    public BigDecimal getUnpaidBalance() {
         return unpaidBalance;
     }
 
-    public void setUnpaidBalance(Double unpaidBalance) {
+    public void setUnpaidBalance(BigDecimal unpaidBalance) {
         this.unpaidBalance = unpaidBalance;
     }
 
-    public Double getEstimatedCost() {
+    public BigDecimal getEstimatedCost() {
         return estimatedCost;
     }
 
-    public void setEstimatedCost(Double estimatedCost) {
+    public void setEstimatedCost(BigDecimal estimatedCost) {
         this.estimatedCost = estimatedCost;
     }
 
-    public Double getEstimatedProfit() {
+    public BigDecimal getEstimatedProfit() {
         return estimatedProfit;
     }
 
-    public void setEstimatedProfit(Double estimatedProfit) {
+    public void setEstimatedProfit(BigDecimal estimatedProfit) {
         this.estimatedProfit = estimatedProfit;
     }
 }

@@ -1,285 +1,133 @@
--- phpMyAdmin SQL Dump
--- version 5.2.3
--- https://www.phpmyadmin.net/
+-- Digital Printing Order and Costing System
+-- Version 2 finished-solution database schema.
 --
--- Host: 127.0.0.1
--- Generation Time: Dec 23, 2026 at 05:02 AM
--- Server version: 10.11.19-MariaDB
--- PHP Version: 8.5.13
+-- This uses printing_db_v2 so it can safely coexist with the Version 1
+-- printing_db database. Importing this file recreates ONLY printing_db_v2.
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+CREATE DATABASE IF NOT EXISTS printing_db_v2
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_general_ci;
 
+USE printing_db_v2;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS payments;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS service_options;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS users;
+SET FOREIGN_KEY_CHECKS = 1;
 
---
--- Database: `printing_db`
---
+-- Staff and owner accounts. Passwords must be stored as BCrypt hashes.
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    role VARCHAR(10) NOT NULL DEFAULT 'STAFF',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_archived TINYINT(1) NOT NULL DEFAULT 0
+);
 
--- --------------------------------------------------------
+-- Demo accounts:
+-- owner / admin123
+-- staff01 / staff123
+INSERT INTO users (username, password, email, role)
+VALUES
+    ('owner', '$2a$10$1oo7a3DA5ohNcoWKd0VElu8flfMrSsgPBTfXrDME1DjEp.HSNxOw6', 'owner@example.com', 'ADMIN'),
+    ('staff01', '$2a$10$CIgo564FeV/KRDnCPTXkieeKbKUxV7TGi0cTzhjb.lxhDUQ7AI6UG', 'staff01@example.com', 'STAFF');
 
---
--- Table structure for table `customers`
---
+CREATE TABLE customers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    contact_number VARCHAR(20) DEFAULT NULL,
+    is_archived TINYINT(1) NOT NULL DEFAULT 0
+);
 
-CREATE TABLE `customers` (
-  `id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `contact_number` varchar(20) DEFAULT NULL,
-  `is_archived` tinyint(4) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- A service has a base selling price and base production cost.
+CREATE TABLE services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    base_price DECIMAL(10,2) NOT NULL,
+    base_cost DECIMAL(10,2) NOT NULL,
+    is_archived TINYINT(1) NOT NULL DEFAULT 0
+);
 
---
--- Dumping data for table `customers`
---
+-- Options are additional choices belonging to one service.
+-- option_type must be SIZE, MATERIAL, or PRINT_TYPE.
+CREATE TABLE service_options (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    service_id INT NOT NULL,
+    option_type VARCHAR(20) NOT NULL,
+    name VARCHAR(50) NOT NULL,
+    add_price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    add_cost DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    is_archived TINYINT(1) NOT NULL DEFAULT 0,
+    CONSTRAINT fk_service_options_service
+        FOREIGN KEY (service_id) REFERENCES services(id)
+);
 
-INSERT INTO `customers` (`id`, `name`, `contact_number`, `is_archived`) VALUES
-(1, 'test', '1234', 0),
-(2, 'test', '', 0);
+-- Orders store the final unit price/cost at the time the order was created.
+-- This protects old orders when service prices are changed later.
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    user_id INT NOT NULL,
+    service_id INT NOT NULL,
+    size_option_id INT NOT NULL,
+    material_option_id INT NOT NULL,
+    print_option_id INT NOT NULL,
+    quantity INT NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    unit_cost DECIMAL(10,2) NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_archived TINYINT(1) NOT NULL DEFAULT 0,
+    CONSTRAINT fk_orders_customer
+        FOREIGN KEY (customer_id) REFERENCES customers(id),
+    CONSTRAINT fk_orders_user
+        FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk_orders_service
+        FOREIGN KEY (service_id) REFERENCES services(id),
+    CONSTRAINT fk_orders_size_option
+        FOREIGN KEY (size_option_id) REFERENCES service_options(id),
+    CONSTRAINT fk_orders_material_option
+        FOREIGN KEY (material_option_id) REFERENCES service_options(id),
+    CONSTRAINT fk_orders_print_option
+        FOREIGN KEY (print_option_id) REFERENCES service_options(id)
+);
 
--- --------------------------------------------------------
+-- The balance is not stored. It is computed as:
+-- total_amount - SUM(payments.amount)
+CREATE TABLE payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    user_id INT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    paid_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_payments_order
+        FOREIGN KEY (order_id) REFERENCES orders(id),
+    CONSTRAINT fk_payments_user
+        FOREIGN KEY (user_id) REFERENCES users(id)
+);
 
---
--- Table structure for table `orders`
---
+INSERT INTO services (id, name, base_price, base_cost)
+VALUES
+    (1, 'T-Shirt', 150.00, 100.00),
+    (2, 'Mug', 150.00, 90.00),
+    (3, 'Sticker', 3.00, 1.50);
 
-CREATE TABLE `orders` (
-  `id` int(11) NOT NULL,
-  `customer_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `service_id` int(11) NOT NULL,
-  `size_option_id` int(11) NOT NULL,
-  `material_option_id` int(11) NOT NULL,
-  `print_option_id` int(11) NOT NULL,
-  `quantity` int(11) NOT NULL,
-  `unit_price` decimal(10,2) NOT NULL,
-  `unit_cost` decimal(10,2) NOT NULL,
-  `total_amount` decimal(10,2) NOT NULL,
-  `status` varchar(10) NOT NULL DEFAULT 'PENDING',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `is_archived` tinyint(4) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `payments`
---
-
-CREATE TABLE `payments` (
-  `id` int(11) NOT NULL,
-  `order_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `amount` decimal(10,2) NOT NULL,
-  `paid_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `services`
---
-
-CREATE TABLE `services` (
-  `id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `base_price` decimal(10,2) NOT NULL,
-  `base_cost` decimal(10,2) NOT NULL,
-  `is_archived` tinyint(4) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `services`
---
-
-INSERT INTO `services` (`id`, `name`, `base_price`, `base_cost`, `is_archived`) VALUES
-(1, 'T-Shirt', 150.00, 100.00, 0),
-(2, 'Mug', 150.00, 90.00, 0),
-(3, 'Sticker', 3.00, 1.50, 0);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `service_options`
---
-
-CREATE TABLE `service_options` (
-  `id` int(11) NOT NULL,
-  `service_id` int(11) NOT NULL,
-  `option_type` varchar(20) NOT NULL,
-  `name` varchar(50) NOT NULL,
-  `add_price` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `add_cost` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `is_archived` tinyint(4) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `service_options`
---
-
-INSERT INTO `service_options` (`id`, `service_id`, `option_type`, `name`, `add_price`, `add_cost`, `is_archived`) VALUES
-(1, 1, 'SIZE', 'Large', 0.00, 0.00, 0),
-(2, 1, 'MATERIAL', 'Cotton', 0.00, 0.00, 0),
-(3, 1, 'PRINT_TYPE', 'DTF', 50.00, 30.00, 0),
-(4, 2, 'SIZE', '11oz', 0.00, 0.00, 0),
-(5, 2, 'MATERIAL', 'Ceramic', 0.00, 0.00, 0),
-(6, 2, 'PRINT_TYPE', 'Sublimation', 0.00, 0.00, 0),
-(7, 3, 'SIZE', '2x2 in', 0.00, 0.00, 0),
-(8, 3, 'MATERIAL', 'Vinyl', 0.00, 0.00, 0),
-(9, 3, 'PRINT_TYPE', 'Print and Cut', 0.00, 0.00, 0);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `users`
---
-
-CREATE TABLE `users` (
-  `id` int(11) NOT NULL,
-  `username` varchar(50) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `role` varchar(10) NOT NULL DEFAULT 'STAFF',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `is_archived` tinyint(4) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `users`
---
-
-INSERT INTO `users` (`id`, `username`, `password`, `email`, `role`, `created_at`, `is_archived`) VALUES
-(1, 'renren', 'renren1234', 'ren@gmail.com', 'ADMIN', '2026-12-22 15:55:30', 0),
-(2, 'staff', 'staff1234', 'staff@gmail.com', 'STAFF', '2026-12-22 15:55:30', 0),
-(3, 'staff2', '$2a$10$O0Y2lYc5MdUwBYDVDTc0V.NClvGx7HQTLzhiLHtVdNNBiWkzebnqO', 'staff2@gmail.com', 'ADMIN', '2026-12-22 16:02:10', 0),
-(4, 'staff3', '$2a$10$Hpg4zGvOlekiAu6d92tBZOh9ZwzilIFl8p92ks5y7za4.ZrHvIjDS', 'staff3@gmail.com', 'STAFF', '2026-12-22 16:05:34', 0);
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `customers`
---
-ALTER TABLE `customers`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `orders`
---
-ALTER TABLE `orders`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `customer_id` (`customer_id`),
-  ADD KEY `user_id` (`user_id`),
-  ADD KEY `service_id` (`service_id`),
-  ADD KEY `size_option_id` (`size_option_id`),
-  ADD KEY `material_option_id` (`material_option_id`),
-  ADD KEY `print_option_id` (`print_option_id`);
-
---
--- Indexes for table `payments`
---
-ALTER TABLE `payments`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `order_id` (`order_id`),
-  ADD KEY `user_id` (`user_id`);
-
---
--- Indexes for table `services`
---
-ALTER TABLE `services`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name` (`name`);
-
---
--- Indexes for table `service_options`
---
-ALTER TABLE `service_options`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `service_id` (`service_id`);
-
---
--- Indexes for table `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `customers`
---
-ALTER TABLE `customers`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `orders`
---
-ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `payments`
---
-ALTER TABLE `payments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `services`
---
-ALTER TABLE `services`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `service_options`
---
-ALTER TABLE `service_options`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
-
---
--- AUTO_INCREMENT for table `users`
---
-ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `orders`
---
-ALTER TABLE `orders`
-  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
-  ADD CONSTRAINT `orders_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `orders_ibfk_3` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`),
-  ADD CONSTRAINT `orders_ibfk_4` FOREIGN KEY (`size_option_id`) REFERENCES `service_options` (`id`),
-  ADD CONSTRAINT `orders_ibfk_5` FOREIGN KEY (`material_option_id`) REFERENCES `service_options` (`id`),
-  ADD CONSTRAINT `orders_ibfk_6` FOREIGN KEY (`print_option_id`) REFERENCES `service_options` (`id`);
-
---
--- Constraints for table `payments`
---
-ALTER TABLE `payments`
-  ADD CONSTRAINT `payments_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`),
-  ADD CONSTRAINT `payments_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `service_options`
---
-ALTER TABLE `service_options`
-  ADD CONSTRAINT `service_options_ibfk_1` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`);
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+INSERT INTO service_options
+    (service_id, option_type, name, add_price, add_cost)
+VALUES
+    (1, 'SIZE', 'Large', 0.00, 0.00),
+    (1, 'MATERIAL', 'Cotton', 0.00, 0.00),
+    (1, 'PRINT_TYPE', 'DTF', 50.00, 30.00),
+    (2, 'SIZE', '11oz', 0.00, 0.00),
+    (2, 'MATERIAL', 'Ceramic', 0.00, 0.00),
+    (2, 'PRINT_TYPE', 'Sublimation', 0.00, 0.00),
+    (3, 'SIZE', '2x2 in', 0.00, 0.00),
+    (3, 'MATERIAL', 'Vinyl', 0.00, 0.00),
+    (3, 'PRINT_TYPE', 'Print and Cut', 0.00, 0.00);
