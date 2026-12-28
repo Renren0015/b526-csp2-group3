@@ -1,139 +1,123 @@
-# Digital Printing Order and Costing System — Java Console Version
+# Digital Printing Order and Costing System
 
-This is the **Version 2 finished Java console solution** for Group 3 Capstone Project 2. It implements the official group specification using Java, JDBC, MySQL/MariaDB, and a 3-tier architecture.
+A Java console application for a small printing shop. Staff and administrators record customers, configure printing services, calculate order costs and prices, track production, and record payments. Administrators can also manage accounts and review sales and estimated profit.
 
-## 1. Main purpose
+Customers do not log in. Shop personnel enter their information and orders.
 
-The system helps a small digital printing shop record customer orders, compute prices and balances, track production status, record payments, and review sales/profit reports.
+## Technologies
 
-Customers do **not** log in. Staff or the owner encodes customer and order information.
+| Component | Technology |
+|---|---|
+| Language | Java 17 |
+| Interface | Console / terminal |
+| Database | MySQL or MariaDB |
+| Data access | JDBC, MySQL Connector/J |
+| Build | Maven |
+| Password hashing | BCrypt (jBCrypt) |
 
-## 2. Technologies used
-
-- Java 17
-- JDBC
-- MySQL/MariaDB through XAMPP
-- Maven
-- BCrypt password hashing through `jbcrypt`
-- Console/terminal user interface
-
-## 3. 3-tier architecture
+## Three-tier architecture
 
 ```text
-cliview (Presentation Tier)
-   menus, input, output
-        ↓
-service (Business Logic Tier)
-   validation, computation, rules
-        ↓
-repository (Data Tier)
-   JDBC SQL operations
-        ↓
-MySQL/MariaDB database
+cliview      Presentation: menus, input and output
+    ↓
+service      Business logic: validation, calculations and rules
+    ↓
+repository   Data access: JDBC queries and row mapping
+    ↓
+MySQL / MariaDB
 ```
 
-Supporting packages:
+The `model` package contains the data objects. The `config` package provides database connections. `App.java` constructs the repositories, services and views and starts the application.
 
-- `model` — data objects such as `Order`, `Payment`, `Service`, `ServiceOption`, and `User`
-- `config` — database connection
-
-## 4. Database design
-
-The system uses the normalized group specification:
-
-- `users` — owner/staff accounts
-- `customers` — customer names and contact numbers
-- `services` — base service price and cost
-- `service_options` — size, material, and print-type choices with additional price/cost
-- `orders` — customer order, selected service/options, quantity, final price/cost, total, and status
-- `payments` — payments connected to orders and encoded by a user
-
-### Design documents
-
-- [Entity Relationship Diagram](docs/erd.md)
-- [Use Case Diagram](docs/use-case-diagram.md)
-- [Sample Showcase Guide](docs/sample-showcase.md)
-
-### Important computation
+## Project structure
 
 ```text
-unit price = service base price
-           + size additional price
-           + material additional price
-           + print type additional price
-
-total amount = unit price × quantity
-
-balance = total amount - sum of payments
+b526-csp2-group3/
+├── pom.xml
+├── database/
+│   ├── printing_db.sql
+│   └── sample_data.sql
+├── docs/
+│   ├── erd.md
+│   ├── use-case-diagram.md
+│   └── sample-showcase.md
+├── images/
+└── src/main/java/com/joysistvi/printingapp/
+    ├── App.java
+    ├── cliview/
+    ├── config/DbConnection.java
+    ├── model/
+    ├── repository/
+    └── service/
 ```
 
-The database does **not** store balance as a column. It is computed from payment records so the payment total and balance cannot become inconsistent.
+## Database design
 
-### Database name
+The application connects to `printing_db`.
 
-This version uses:
+| Table | Purpose |
+|---|---|
+| `users` | Administrator and staff accounts |
+| `customers` | Customer names and contact numbers |
+| `services` | Base selling prices and production costs |
+| `service_options` | Size, material and print-type options with additional prices and costs |
+| `orders` | Customer, user, service, selected options, quantity, prices and production status |
+| `payments` | Payments associated with orders and the user recording them |
 
-```text
-printing_db_v2
-```
+See the [ERD](docs/erd.md), [use case diagram](docs/use-case-diagram.md) and [showcase guide](docs/sample-showcase.md) for supporting documentation.
 
-This is intentional. It prevents the Version 2 group specification from damaging or conflicting with the Version 1 `printing_db` database.
+## Getting started
 
-## 5. Database setup
+### Requirements
 
-1. Open XAMPP.
-2. Start **MySQL/MariaDB**.
-3. Open Terminal.
-4. Run:
+- JDK 17
+- Maven, or IntelliJ IDEA with Maven support
+- A running MySQL/MariaDB server, such as XAMPP, on port 3306
+
+### 1. Set up the database
+
+Start MySQL/MariaDB. For a new local installation, create the database and import the dump from the project root:
 
 ```bash
-cd "/Users/berabear/Documents/Capstone_Projects/capstone_2/version2-group-specification/finished-solution/java-console-app"
-/Applications/XAMPP/xamppfiles/bin/mysql -u root < database/printing_db.sql
+mysql -u root -p -e "CREATE DATABASE printing_db CHARACTER SET utf8mb4;"
+mysql -u root -p printing_db < database/printing_db.sql
 ```
 
-Optional demonstration customers/orders/payments:
+Use your own database username and password. If the local root account has no password, omit `-p`. You can also create `printing_db` in phpMyAdmin, select it, and import `database/printing_db.sql`.
+
+The dump contains tables and existing records. Back up an existing database before importing, and avoid importing into a populated database.
+
+**Sample-data note:** `database/sample_data.sql` currently selects `printing_db_v2`, while the application connects to `printing_db`. It also contains IDs that may conflict with records already in the dump. Do not import it directly into your working database. Review and reconcile the database name and IDs in a separate test database before using it.
+
+### 2. Check the connection
+
+Open `src/main/java/com/joysistvi/printingapp/config/DbConnection.java` and check the settings for your local server:
+
+```java
+private static final String URL = "jdbc:mysql://localhost:3306/printing_db";
+private static final String USERNAME = "root";
+private static final String PASSWORD = "";
+```
+
+Use the appropriate credentials for your environment. Avoid committing real passwords.
+
+### 3. Run the application
+
+In IntelliJ IDEA, open the project root, allow Maven to import dependencies, and run `App.java`.
+
+Alternatively, from the project root:
 
 ```bash
-/Applications/XAMPP/xamppfiles/bin/mysql -u root < database/sample_data.sql
+mvn compile exec:java
 ```
 
-Expected sample report totals:
+The Maven configuration specifies `com.joysistvi.printingapp.App` as the main class.
 
-```text
-Total orders: 3
-Total sales: PHP 4400.00
-Payments collected: PHP 3100.00
-Unpaid balance: PHP 1300.00
-Estimated cost: PHP 2680.00
-Estimated profit: PHP 1720.00
-```
+The SQL dump includes administrator usernames `renren` and `owner` and staff usernames `staff` and `staff01`. Passwords are stored as hashes. If you do not know the local credentials, use an authorized administrator account to manage users or register a new staff account from the startup menu.
 
-Important: `printing_db.sql` recreates only `printing_db_v2`. Do not run it if you want to keep existing Version 2 records.
+## Using the application
 
-## 6. Demo accounts
-
-| Username | Password | Role |
-|---|---|---|
-| `owner` | `admin123` | `ADMIN` |
-| `staff01` | `staff123` | `STAFF` |
-
-Public registration creates a **STAFF** account only. This prevents a new user from giving themselves owner access.
-
-## 7. How to run in IntelliJ IDEA
-
-1. Open IntelliJ IDEA.
-2. Choose **Open**.
-3. Select the `java-console-app` folder.
-4. Let Maven load the dependencies.
-5. Open:
-
-```text
-src/main/java/com/joysistvi/printingapp/App.java
-```
-
-6. Click the green run button beside `main`.
-
-## 8. Startup menu
+### Startup menu
 
 ```text
 [1] Login
@@ -141,22 +125,9 @@ src/main/java/com/joysistvi/printingapp/App.java
 [0] Exit
 ```
 
-### Login
+Login checks the stored password. Registration asks for a username, email, password and confirmation and creates a staff account. Duplicate usernames and emails are rejected.
 
-Enter an existing username and password. The system checks the BCrypt password hash.
-
-### Register Staff Account
-
-Creates a new staff account after asking for:
-
-- username
-- email
-- password
-- password confirmation
-
-Duplicate usernames and emails are rejected.
-
-## 9. Admin dashboard
+### Administrator dashboard
 
 ```text
 [1] Manage Customers
@@ -168,9 +139,7 @@ Duplicate usernames and emails are rejected.
 [0] Logout
 ```
 
-The admin/owner has full access.
-
-## 10. Staff dashboard
+### Staff dashboard
 
 ```text
 [1] Manage Customers
@@ -180,194 +149,61 @@ The admin/owner has full access.
 [0] Logout
 ```
 
-Staff can perform daily shop operations but cannot manage user accounts, view profit reports, or permanently delete important records.
+### Customers and catalog
 
-## 11. Customer management
+Add, view, search and update customers. Administrators can also archive, restore and permanently delete customer records where database constraints allow.
 
-Available operations:
+Each service has a base price and cost. Its options have a type (`SIZE`, `MATERIAL` or `PRINT_TYPE`), name, additional price and additional cost. Administrators maintain the catalog. Staff can view active entries.
 
-- add customer
-- view active customers
-- search customers
-- update customer
-- archive customer — admin only
-- view archived customers — admin only
-- restore customer — admin only
-- permanently delete customer — admin only
+### Orders
 
-Validation:
+Create an order by selecting an active customer, service, matching size, material and print type, and a quantity. An initial payment can be entered. The system calculates the order totals and starts the order as `PENDING`.
 
-- name must be 2–100 characters
-- contact number may contain digits, spaces, `+`, dashes, and parentheses
-- contact number must be 7–20 characters if provided
+| Status | Meaning |
+|---|---|
+| `PENDING` | Order has been entered |
+| `PRINTING` | In production |
+| `READY` | Ready for pickup |
+| `CLAIMED` | Customer has received the order |
 
-## 12. Services and options
+Orders can be viewed, searched by customer and updated. An order must have no outstanding balance before it can be marked claimed. Claimed orders cannot change status or payments. Administrators can archive, restore and delete orders subject to validation and database constraints.
 
-Each service has:
+### Payments
 
-- service name
-- base selling price
-- base production cost
+Record payments and view payment history. Administrators can correct or delete payments on eligible orders. Payments must be positive and cannot exceed the remaining balance. An initial payment may be zero.
 
-Each service option has:
-
-- service owner
-- option type: `SIZE`, `MATERIAL`, or `PRINT_TYPE`
-- option name
-- additional price
-- additional cost
-
-Example:
+### Calculations and reports
 
 ```text
-T-Shirt base price: PHP 150.00
-DTF print type addition: PHP 50.00
-Final unit price: PHP 200.00
+unit price = base price + size addition + material addition + print-type addition
+unit cost  = base cost  + size cost     + material cost     + print-type cost
+total      = unit price × quantity
+balance    = total − sum of payments
+profit     = total sales − estimated production cost
 ```
 
-Admin operations:
+The administrator report shows total orders, sales, payments collected, unpaid balance, estimated cost and estimated profit. Profit is an estimate based on encoded production costs and excludes other operating expenses.
 
-- add/update/archive/restore/delete services
-- add/update/archive/restore/delete service options
+## Validation and access
 
-Staff can view the active catalog so they can choose correct options when creating orders.
+- BCrypt hashes new passwords. The login service also supports rehashing legacy plaintext passwords after a successful login.
+- Public registration creates staff accounts only.
+- User management protects the current administrator account and the last active administrator from specified removal actions.
+- Order creation checks that selected options belong to the service and have the required types.
+- Monetary inputs are validated to at most two decimal places.
+- Archiving hides records from active lists. Restoring returns them to active use. Deletion is permanent and may be blocked by related records.
 
-## 13. Order management
+## Scope and limitations
 
-Available operations:
+The system is intended for a local console workflow. It has no graphical interface, customer login portal, printed invoice layout, raw-material inventory, supplier management, expense tracking or built-in database backup. Email verification is not implemented. Password input may be visible in some terminals and IDE consoles.
 
-- create order
-- view active orders
-- search orders by customer
-- view order details
-- update status
-- archive/restore/delete orders — admin only
+## Troubleshooting
 
-Order statuses:
-
-```text
-PENDING   - order was encoded but production has not started
-PRINTING  - order is currently being produced
-READY     - order is ready for pickup
-CLAIMED   - customer already received the order
-```
-
-Important rule: an order cannot become `CLAIMED` while it still has a balance. A claimed order is treated as completed and its status/payments can no longer be changed.
-
-## 14. Payment management
-
-Available operations:
-
-- record payment
-- view payment history
-- correct payment amount — admin only
-- delete payment — admin only
-
-Validation and safety rules:
-
-- payment must be greater than zero
-- payment cannot exceed the remaining balance
-- initial down payment cannot exceed the order total
-- payments for a claimed order cannot be changed
-- payment correction cannot make total payments exceed the order total
-
-## 15. Sales and profit report
-
-Admin-only report fields:
-
-```text
-Total Orders
-Total Sales
-Payments Collected
-Unpaid Balance
-Estimated Cost
-Estimated Profit
-```
-
-Profit formula:
-
-```text
-estimated profit = total sales - estimated production cost
-```
-
-This is an estimate because the system uses encoded production cost values. It does not include rent, electricity, salaries, tax, or other business expenses.
-
-## 16. Archive, restore, and delete
-
-- **Archive** hides a record from normal active use without deleting it.
-- **Restore** returns an archived record to active use.
-- **Delete** permanently removes a record.
-
-Permanent deletion may fail when the record is still needed by another record. For example, a customer or user used by existing orders should not be deleted because that would damage transaction history.
-
-## 17. Validation and security implemented
-
-- BCrypt password hashing
-- compatibility rehashing for old plaintext group records after successful login
-- prepared statements to reduce SQL injection risk
-- duplicate username/email checking
-- password confirmation checking
-- role-based menus
-- public registration limited to staff
-- protection for the last active admin account
-- self-archive/self-delete protection
-- customer input validation
-- money validation with maximum two decimal places
-- service/option matching validation
-- overpayment protection
-- claimed-order protection
-- transactional order creation with initial payment
-
-## 18. Scope
-
-This system covers:
-
-- account registration and login
-- customer management
-- service/price/cost catalog management
-- order creation and status tracking
-- payment recording/history
-- sales and profit reporting
-- archive/restore/delete administration
-
-## 19. Limitations
-
-- console-based only; no GUI windows
-- no printed receipt or invoice layout
-- no real inventory of raw materials
-- no supplier management
-- no expense tracking outside production cost
-- no customer login portal
-- no email verification in the Java console version
-- no automatic database backup/restore inside the program
-- passwords are visible while typing in many terminal/IDE environments
-- designed for one local MySQL/MariaDB server, not multi-branch networking
-
-## 20. Verification performed
-
-The finished solution was compiled and tested for:
-
-- owner login
-- staff login
-- invalid login rejection
-- staff registration
-- duplicate username rejection
-- password mismatch rejection
-- customer creation/update/validation
-- correct option matching
-- order total computation
-- initial down payment
-- payment recording
-- overpayment rejection
-- payment correction/deletion
-- claiming prevention while balance remains
-- successful claiming after full payment
-- payment locking after claiming
-- sales/profit report totals
-- archive, restore, and delete flows
-
-The verification harness ended with:
-
-```text
-CRUD_HARNESS_PASS
-```
+| Problem | What to check |
+|---|---|
+| Communications link failure | Start the database server and check the host and port. |
+| Access denied | Verify the username, password and database permissions in `DbConnection.java`. |
+| Unknown database `printing_db` | Create the database and import the SQL dump. |
+| Table already exists | Check the selected database and back up existing data before importing. |
+| Maven command unavailable | Install Maven or run through IntelliJ IDEA. |
+| Login failed | Check the username, password and whether the account is archived. |

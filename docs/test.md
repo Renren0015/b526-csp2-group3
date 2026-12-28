@@ -273,4 +273,4 @@ GitHub: [@Renren0015](https://github.com/Renren0015) | B526
 
 - Course instructor: Pogi na Instructor Mr. Jareth Ronquillo, Joysis Tech Voc Inc.
 
-![Sir Jareth Ronquillo](images/sir_jareth.jpg)
+![Sir Jareth Ronquillo](../images/sir_jareth.jpg)
