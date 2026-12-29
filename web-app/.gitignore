@@ -1,0 +1,13 @@
+# Local generated SQLite database and simulated email outbox
+database/printing_web.sqlite
+database/mail_outbox.log
+
+# macOS files
+.DS_Store
+
+# PHP/local server notes or temporary files
+*.log
+
+# One-click launcher runtime files
+database/.php-server.pid
+database/.php-server.url
