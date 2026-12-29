@@ -1,0 +1,563 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Capstone 2 Java Project Q&A Preparation</title><style>
+@page { size: Letter; margin: 0.55in; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; color: #172033; font-size: 10.2pt; line-height: 1.38; margin: 0; }
+h1 { font-size: 23pt; color: #0f2f66; line-height: 1.12; margin: 0 0 12pt; border-bottom: 3px solid #2563eb; padding-bottom: 8pt; }
+h2 { font-size: 15pt; color: #123f7b; margin: 17pt 0 6pt; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #1d4ed8; margin: 13pt 0 5pt; page-break-after: avoid; }
+h4 { font-size: 10.5pt; color: #1d4ed8; margin: 10pt 0 4pt; }
+h2.question { background: #eff6ff; border-left: 4px solid #2563eb; padding: 5pt 7pt; border-radius: 3pt; }
+p { margin: 4pt 0 7pt; }
+ul, ol { margin: 3pt 0 7pt 19pt; padding: 0; }
+li { margin: 2pt 0; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.8pt; background: #eef2f7; padding: 1px 3px; border-radius: 3px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 8pt 9pt; border-radius: 6pt; font-size: 8.4pt; line-height: 1.35; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 7pt 0 10pt; font-size: 8.6pt; page-break-inside: auto; }
+th, td { border: 1px solid #cbd5e1; padding: 4pt 5pt; vertical-align: top; }
+th { background: #dbeafe; color: #123f7b; text-align: left; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { margin: 7pt 0; padding: 7pt 10pt; border-left: 4px solid #60a5fa; background: #eff6ff; color: #1e3a8a; }
+hr { border: none; border-top: 1px solid #cbd5e1; margin: 12pt 0; }
+strong { color: #0f2f66; }
+</style></head><body><h1>Capstone 2 Java Project — Q&amp;A Preparation Guide</h1>
+<p><strong>Project:</strong> Digital Printing Order and Costing System  <br>
+<strong>Main scope:</strong> Java console application using Java 17, JDBC, MySQL/MariaDB, Maven, and 3-tier architecture  <br>
+<strong>Purpose of this document:</strong> prepare the group for possible panel/question-and-answer portions.</p>
+<blockquote>Important: Do not memorize these answers word-for-word. Understand the idea, then answer in your own words. A good answer usually has three parts:<br><br>1. <strong>What it does</strong><br>2. <strong>Why it was designed that way</strong><br>3. <strong>What would happen if it were removed or changed</strong></blockquote>
+<hr>
+<h1>1. Quick project summary</h1>
+<h2>30-second answer</h2>
+<p>“Our project is a Digital Printing Order and Costing System. It helps a printing shop record customers, manage printing services and options, create orders, compute selling price and production cost, track payments and balances, and generate sales and profit reports for the owner. The main implementation is a Java console application using JDBC and MySQL. We used 3-tier architecture: the console view for presentation, service classes for business rules, and repository classes for database access.”</p>
+<h2>Important numbers for the demo data</h2>
+<pre><code>Orders:             3
+Total sales:        PHP 4,400.00
+Payments collected: PHP 3,100.00
+Unpaid balance:     PHP 1,300.00
+Estimated cost:     PHP 2,680.00
+Estimated profit:   PHP 1,720.00</code></pre>
+<h2>Important formulas</h2>
+<pre><code>unit price = service base price + size add price + material add price + print type add price
+unit cost  = service base cost  + size add cost  + material add cost  + print type add cost
+total amount = unit price × quantity
+paid amount = SUM(payments.amount for the order)
+balance = total amount - paid amount
+estimated production cost = unit cost × quantity
+estimated profit = total sales - estimated production cost
+unpaid balance in report = total sales - payments collected</code></pre>
+<h2>Important file map</h2>
+<table>
+<tr><th>Topic</th><th>Important files</th></tr>
+<tr><td>Main wiring</td><td><code>App.java</code></td></tr>
+<tr><td>Users/login</td><td><code>model/User.java</code>, <code>UserView.java</code>, <code>UserServiceImpl.java</code>, <code>UserRepositoryImpl.java</code></td></tr>
+<tr><td>Customers</td><td><code>model/Customer.java</code>, <code>CustomerView.java</code>, <code>CustomerServiceImpl.java</code>, <code>CustomerRepositoryImpl.java</code></td></tr>
+<tr><td>Services/prices</td><td><code>model/Service.java</code>, <code>ServiceOption.java</code>, <code>ServiceView.java</code>, <code>CatalogServiceImpl.java</code>, <code>ServiceRepositoryImpl.java</code></td></tr>
+<tr><td>Orders/pricing</td><td><code>model/Order.java</code>, <code>OrderView.java</code>, <code>OrderServiceImpl.java</code>, <code>OrderRepositoryImpl.java</code></td></tr>
+<tr><td>Payments</td><td><code>model/Payment.java</code>, <code>PaymentView.java</code>, <code>PaymentServiceImpl.java</code>, <code>PaymentRepositoryImpl.java</code></td></tr>
+<tr><td>Reports</td><td><code>model/SalesReport.java</code>, <code>ReportView.java</code>, <code>ReportServiceImpl.java</code>, <code>ReportRepositoryImpl.java</code></td></tr>
+</table>
+<hr>
+<h1>2. General project questions</h1>
+<h2 class="question">Q1. What problem does your system solve?</h2>
+<p>A printing shop can receive many small custom orders. Manual computation can cause inconsistent prices, forgotten balances, unclear production status, and difficulty checking sales. Our system organizes customer records, standardizes price computation, records payments, and gives the owner a report.</p>
+<h2 class="question">Q2. Who are the users of the system?</h2>
+<p>There are two system actors:</p>
+<ul>
+<li><strong>Staff</strong> — manages customers, views services, creates/tracks orders, and records payments.</li>
+<li><strong>Owner/Admin</strong> — has all staff abilities plus service management, user management, payment correction, archive/restore/delete tools, and reports.</li>
+</ul>
+<p>Customers are not system users. They do not log in. Staff encodes and manages customer records.</p>
+<h2 class="question">Q3. What is the main scope of the project?</h2>
+<p>The main scope is the <strong>Java console application</strong>. It includes customer records, service pricing, order creation, costing, payment tracking, status management, user roles, archive/restore/delete administration, and sales/profit reporting.</p>
+<h2 class="question">Q4. What is outside the scope?</h2>
+<p>The system does not include inventory, supplier management, official receipt printing, full accounting, payroll, tax computation, online payments, or public internet deployment. The web app is only a bonus prototype and not the main capstone scope.</p>
+<h2 class="question">Q5. Why did you choose a printing shop system?</h2>
+<p>It is a realistic small-business process where computation and tracking are important. Printing orders have variable prices depending on service type, size, material, print type, and quantity. This makes it a good capstone case for database relationships, validation, computation, and transactions.</p>
+<h2 class="question">Q6. What technologies did you use?</h2>
+<p>For the main project:</p>
+<ul>
+<li>Java 17</li>
+<li>JDBC</li>
+<li>MySQL/MariaDB through XAMPP</li>
+<li>Maven</li>
+<li>BCrypt for password hashing</li>
+<li>Console-based user interface</li>
+</ul>
+<h2 class="question">Q7. Why Java console instead of GUI?</h2>
+<p>The capstone focus is Java programming, JDBC, database connectivity, validation, and layered architecture. A console UI keeps the project focused on those requirements. A GUI or full web deployment can be a future improvement.</p>
+<h2 class="question">Q8. Is the web app part of the main scope?</h2>
+<p>No. The web app is an extra-mile prototype to help visualize the process in a browser. The main capstone implementation and grading scope is the Java console application.</p>
+<hr>
+<h1>3. Architecture and code design questions</h1>
+<h2 class="question">Q9. What architecture did you use?</h2>
+<p>We used <strong>3-tier architecture</strong>:</p>
+<ol>
+<li><strong>Presentation tier</strong> — <code>cliview</code> classes such as <code>OrderView</code> and <code>PaymentView</code></li>
+<li><strong>Business logic tier</strong> — <code>service</code> classes such as <code>OrderServiceImpl</code></li>
+<li><strong>Data tier</strong> — <code>repository</code> classes plus the MySQL database</li>
+</ol>
+<p>The <code>model</code> classes are shared data objects passed between layers.</p>
+<h2 class="question">Q10. Why use 3-tier architecture?</h2>
+<p>It separates responsibilities. The view handles input/output, the service handles validation and business rules, and the repository handles SQL. This makes the program easier to understand, debug, maintain, and explain.</p>
+<h2 class="question">Q11. What happens if you remove the service layer?</h2>
+<p>The view would either call the repository directly or contain business rules itself. Validation and computation would become scattered and duplicated. For example, overpayment protection might be applied in one menu but forgotten in another. The service layer keeps rules consistent.</p>
+<h2 class="question">Q12. What happens if you remove the repository layer?</h2>
+<p>SQL would be mixed into service or view classes. Database code would be harder to maintain and reuse. Changing a query could require editing many unrelated classes. The repository layer isolates JDBC and SQL.</p>
+<h2 class="question">Q13. What happens if you remove the model classes?</h2>
+<p>We would need to pass many separate primitive values or use unstable structures such as arrays and maps. Model classes give type safety and meaning. For example, an <code>Order</code> object clearly contains <code>customerId</code>, <code>quantity</code>, <code>totalAmount</code>, <code>status</code>, <code>paidAmount</code>, and <code>balance</code>.</p>
+<h2 class="question">Q14. What happens if you remove the console view layer?</h2>
+<p>The business services could still exist, but users would have no interactive way to use them. The view layer is the user-facing menu and input/output boundary.</p>
+<h2 class="question">Q15. What is the role of <code>App.java</code>?</h2>
+<p><code>App.java</code> is the entry point and wiring center. It creates the database connection, repositories, services, and views, then injects dependencies through constructors. It routes the user to the correct dashboard based on role.</p>
+<h2 class="question">Q16. Why use constructor injection?</h2>
+<p>Constructor injection makes dependencies visible and keeps classes loosely coupled. For example, <code>OrderServiceImpl</code> receives the repositories/services it needs instead of creating them itself. This makes the code easier to test, replace, and understand.</p>
+<h2 class="question">Q17. Why use interfaces such as <code>OrderService</code> or <code>OrderRepository</code>?</h2>
+<p>Interfaces define the contract while implementation classes provide the actual behavior. This supports abstraction. The view depends on what the service can do, not how it is implemented internally.</p>
+<h2 class="question">Q18. What happens if you remove interfaces?</h2>
+<p>The program can still run if views directly use implementation classes, but it becomes more tightly coupled. Replacing or mocking implementations for testing becomes harder.</p>
+<h2 class="question">Q19. Why JDBC instead of an ORM framework?</h2>
+<p>JDBC matches the course objective because it shows direct database connectivity, SQL, prepared statements, result-set mapping, and transactions. An ORM could hide too much of the database work that the capstone is meant to demonstrate.</p>
+<h2 class="question">Q20. Why Maven?</h2>
+<p>Maven manages the project structure and dependencies such as the MySQL connector and BCrypt. It also gives a standard way to compile the project.</p>
+<hr>
+<h1>4. Database and ERD questions</h1>
+<h2 class="question">Q21. What are the main database tables?</h2>
+<ul>
+<li><code>users</code> — staff/admin accounts</li>
+<li><code>customers</code> — customer names and contact numbers</li>
+<li><code>services</code> — base products/services with base price and cost</li>
+<li><code>service_options</code> — size/material/print-type options with additional price/cost</li>
+<li><code>orders</code> — order details, selected options, quantity, final price/cost, total, and status</li>
+<li><code>payments</code> — payments connected to orders</li>
+</ul>
+<h2 class="question">Q22. Why is the design normalized?</h2>
+<p>Normalization reduces duplicate data. Customer information is stored once in <code>customers</code>, service information once in <code>services</code>, and option information once in <code>service_options</code>. Orders reference them using foreign keys instead of copying everything manually.</p>
+<h2 class="question">Q23. Why does <code>orders</code> still store final <code>unit_price</code> and <code>unit_cost</code> if normalization avoids duplication?</h2>
+<p>This is intentional historical data. When an order is created, the final price and cost are copied into the order. If the admin changes the service price later, old orders should not change. This protects billing accuracy and historical reports.</p>
+<h2 class="question">Q24. Why is there no <code>balance</code> column in the orders table?</h2>
+<p>Balance is derived data. It is computed as:</p>
+<pre><code>balance = total_amount - SUM(payments.amount)</code></pre>
+<p>If balance were stored separately, it could become inconsistent when payments are added, corrected, or deleted. Computing it from payment rows keeps one source of truth.</p>
+<h2 class="question">Q25. What is the tradeoff of not storing balance?</h2>
+<p>The database must sum payment rows when loading orders or reports. For this project size, that cost is acceptable. Data consistency is more important than avoiding a simple aggregate query.</p>
+<h2 class="question">Q26. Why is <code>payments</code> a separate table?</h2>
+<p>One order can have many payments, such as a down payment and final payment. A separate payment table supports payment history, multiple payment rows, correction, deletion, and audit-like information such as who encoded the payment and when.</p>
+<h2 class="question">Q27. Why not store total paid directly in the order?</h2>
+<p>That would duplicate information already represented by payment rows. If a payment is corrected or deleted, the stored total could be forgotten or become inconsistent. Summing payment rows is safer.</p>
+<h2 class="question">Q28. Why use one <code>service_options</code> table instead of separate size/material/print tables?</h2>
+<p>The three option types have the same structure: service, type, name, additional price, and additional cost. One table avoids duplicating three nearly identical tables. The service layer validates that the selected option belongs to the correct service and correct option type.</p>
+<h2 class="question">Q29. Is the one-table option design perfect?</h2>
+<p>It is a practical compromise. Separate tables could be stricter in database structure, but they would add repetition. Our service validation protects the combination in the application layer.</p>
+<h2 class="question">Q30. What do foreign keys do?</h2>
+<p>Foreign keys connect related records and protect referential integrity. For example, an order cannot normally reference a customer ID that does not exist. Payments must reference real orders and users.</p>
+<h2 class="question">Q31. What happens if you remove foreign keys?</h2>
+<p>Invalid or orphan records become possible. For example, a payment could point to a deleted order, or an order could point to a nonexistent customer. Reports using joins may omit data or become inconsistent.</p>
+<h2 class="question">Q32. Why not use cascading deletes everywhere?</h2>
+<p>Cascading deletes can accidentally remove important business history. Archive/restore is safer for normal use. Permanent deletion is intended mainly for unused test or junk records.</p>
+<h2 class="question">Q33. Why are there <code>is_archived</code> columns?</h2>
+<p>Archiving hides inactive records without deleting history. This is safer for business records because old orders, users, customers, and services may still be needed for reports or audit reference.</p>
+<h2 class="question">Q34. What is the difference between archive, restore, and delete?</h2>
+<ul>
+<li><strong>Archive</strong> — hides/deactivates a record but keeps it in the database.</li>
+<li><strong>Restore</strong> — brings an archived record back to active use.</li>
+<li><strong>Delete</strong> — permanently removes the row if database constraints allow it.</li>
+</ul>
+<h2 class="question">Q35. Can a used customer/service/user/option always be permanently deleted?</h2>
+<p>Not reliably. Foreign key constraints protect rows already referenced by orders or payments. Permanent deletion may fail for records with existing dependencies. That is intentional database protection. Archive is the normal safe operation for used records.</p>
+<h2 class="question">Q36. Is permanent deletion perfectly consistent across modules?</h2>
+<p>Not perfectly. Orders require archiving before permanent deletion in the service layer, while some other record types rely more directly on database constraints. This is a design inconsistency and possible future improvement. A stricter system would require archive-first deletion consistently for all record types.</p>
+<hr>
+<h1>5. Orders and pricing questions — Lauren focus</h1>
+<h2 class="question">Q37. How is an order created?</h2>
+<p>The staff selects a customer, service, size, material, print type, quantity, and optional initial payment. The system validates the selections, computes the final unit price/cost and total, then inserts the order. If there is an initial payment, it is inserted in the same database transaction.</p>
+<h2 class="question">Q38. Why validate the option combination?</h2>
+<p>The selected size, material, and print type must belong to the selected service and must be active. Without this validation, staff could accidentally combine a T-Shirt with a Mug option, causing incorrect pricing and confusing data.</p>
+<h2 class="question">Q39. What happens if you remove option validation?</h2>
+<p>Incorrect combinations can be saved. Pricing becomes unreliable, reports become misleading, and the database no longer accurately represents what was ordered.</p>
+<h2 class="question">Q40. How is unit price computed?</h2>
+<pre><code>unit price = service base price + size add price + material add price + print type add price</code></pre>
+<h2 class="question">Q41. How is total amount computed?</h2>
+<pre><code>total amount = unit price × quantity</code></pre>
+<h2 class="question">Q42. Why use <code>BigDecimal</code> for money instead of <code>double</code>?</h2>
+<p><code>double</code> is a floating-point type and can produce small rounding errors. Money requires exact decimal arithmetic. <code>BigDecimal</code> gives precise control over decimal values and scale.</p>
+<h2 class="question">Q43. Why limit quantity to 100000?</h2>
+<p>The cap prevents unrealistic input and reduces the chance of overflow or accidental very large totals. It is a defensive validation rule. A real shop could adjust the limit based on business needs.</p>
+<h2 class="question">Q44. Why store <code>unit_cost</code> in the order?</h2>
+<p>Cost at the time of sale must be preserved. If production cost changes later, old profit calculations should still reflect the cost when the order was created.</p>
+<h2 class="question">Q45. What are the order statuses?</h2>
+<pre><code>PENDING   - encoded but not yet in production
+PRINTING  - currently being produced
+READY     - ready for pickup/claiming
+CLAIMED   - completed and already claimed</code></pre>
+<h2 class="question">Q46. Why can a CLAIMED order no longer change status?</h2>
+<p>CLAIMED means the transaction is complete. Allowing further changes could rewrite history after completion. Locking it protects payment and production records.</p>
+<h2 class="question">Q47. Why cannot an order be claimed while it has a balance?</h2>
+<p>The business rule is that the customer must fully pay before claiming. If claiming were allowed with a balance, collection risk increases and the system cannot guarantee payment completion.</p>
+<h2 class="question">Q48. What happens if you remove the claim-payment rule?</h2>
+<p>Orders could be marked CLAIMED even if unpaid. The status would no longer reliably mean the transaction is complete, and collection becomes easier to forget.</p>
+<h2 class="question">Q49. Does the system enforce forward-only status movement?</h2>
+<p>No. The system validates allowed statuses and locks CLAIMED orders, but it does not strictly prevent moving backward from READY to PRINTING, for example. That is a limitation and possible future improvement.</p>
+<h2 class="question">Q50. Why is the initial payment inserted in the same transaction as the order?</h2>
+<p>The order and first payment are related. If one succeeds and the other fails, the database becomes inconsistent. A transaction makes them atomic: both succeed or both are rolled back.</p>
+<h2 class="question">Q51. What happens if you remove the transaction?</h2>
+<p>A partial save becomes possible. For example, an order might exist without its intended initial payment, or payment insertion might fail after the order was already created. The transaction protects consistency.</p>
+<h2 class="question">Q52. What is <code>setAutoCommit(false)</code> for?</h2>
+<p>It allows multiple SQL statements to be grouped manually. The program only calls <code>commit()</code> after all required statements succeed. If an error occurs, <code>rollback()</code> cancels the transaction.</p>
+<h2 class="question">Q53. Why show computation before saving the order?</h2>
+<p>It lets staff confirm the price, total, payment, and balance before creating a permanent record. This reduces accidental orders.</p>
+<hr>
+<h1>6. Payments questions — Arjay focus</h1>
+<h2 class="question">Q54. What rules protect payments?</h2>
+<p>A payment must:</p>
+<ul>
+<li>belong to an active order;</li>
+<li>be greater than zero;</li>
+<li>have at most two decimal places;</li>
+<li>not exceed the remaining balance;</li>
+<li>not be changed after the order is CLAIMED.</li>
+</ul>
+<h2 class="question">Q55. Why prevent overpayment?</h2>
+<p>Overpayment would make the balance negative and complicate refund/change handling. Since the system does not implement refunds or change management, rejecting overpayment is safer.</p>
+<h2 class="question">Q56. What happens if you remove overpayment protection?</h2>
+<p>Customers could appear overpaid, balances could become negative, reports would be confusing, and the system would need refund logic that it does not currently have.</p>
+<h2 class="question">Q57. Why record the user ID in payments?</h2>
+<p>It records which staff/admin encoded the payment. This supports accountability and payment history display.</p>
+<h2 class="question">Q58. Why allow admin payment correction?</h2>
+<p>Encoding mistakes happen. The admin can correct an amount instead of deleting and recreating everything. Correction is restricted to admin because it affects financial records.</p>
+<h2 class="question">Q59. How does correction avoid overpayment?</h2>
+<p>The service subtracts the old payment amount from the order’s paid total, adds the proposed corrected amount, and rejects it if the new total paid would exceed the order total.</p>
+<h2 class="question">Q60. Why can admin delete a payment?</h2>
+<p>It is intended for correcting mistaken or test payment rows. It is restricted to admin and blocked after claiming. A stronger production system would use an audit trail or reversal entry instead of deletion.</p>
+<h2 class="question">Q61. Is deleting payments ideal for real accounting?</h2>
+<p>No. In real accounting, deletion of financial records is risky. A reversal/audit log is better. We included admin deletion as a controlled simplification for the capstone.</p>
+<h2 class="question">Q62. Why lock payment changes after CLAIMED?</h2>
+<p>Once the customer has claimed the order, the transaction should be treated as complete. Changing payments afterward could contradict what was collected at completion.</p>
+<hr>
+<h1>7. Users, login, and security questions — Jenelyn focus</h1>
+<h2 class="question">Q63. How does login work?</h2>
+<p>The view asks for username and password. The repository finds the user by username. The service checks that the user exists and is not archived, then compares the typed password with the stored BCrypt hash.</p>
+<h2 class="question">Q64. Why use BCrypt?</h2>
+<p>BCrypt is a password-hashing algorithm designed to be slow and salted. It is much safer than storing plain-text passwords because even if database data is exposed, the original passwords are not directly visible.</p>
+<h2 class="question">Q65. What happens if passwords are stored as plain text?</h2>
+<p>Anyone who reads the database can immediately use every account. Password reuse also makes the risk bigger because users may use the same password elsewhere.</p>
+<h2 class="question">Q66. What happens if you remove BCrypt?</h2>
+<p>Password security becomes much weaker. The database would expose reusable credentials. Removing BCrypt is not acceptable for a real system.</p>
+<h2 class="question">Q67. Why does registration validate username, email, and password?</h2>
+<p>Validation prevents malformed input, duplicates, weak/inconsistent entries, and account conflicts. For example, usernames and emails must be unique.</p>
+<h2 class="question">Q68. Why does public registration create STAFF only?</h2>
+<p>If public registration allowed ADMIN, anyone could create an owner account and take control of the system. Restricting public registration to STAFF reduces privilege-escalation risk.</p>
+<h2 class="question">Q69. Is public staff registration still risky?</h2>
+<p>Yes. In a real production system, registration should require admin approval or invitation. For this capstone, it demonstrates registration while still preventing direct public admin creation.</p>
+<h2 class="question">Q70. Why protect the last active admin account?</h2>
+<p>If the last admin is removed, nobody can manage services, users, corrections, or reports. The system prevents removing or archiving the final active admin.</p>
+<h2 class="question">Q71. Why prevent users from archiving/deleting their own logged-in account?</h2>
+<p>It avoids immediate account/session contradiction and accidental lockout. Another admin should handle that kind of change.</p>
+<h2 class="question">Q72. Are console passwords fully hidden?</h2>
+<p>Not perfectly. Depending on the terminal/IDE, typed passwords may still be visible. This is a limitation of the console environment. A production system should use a secure UI password field.</p>
+<h2 class="question">Q73. Why does the system sometimes upgrade old plain-text passwords?</h2>
+<p>There is compatibility logic for old group records. If an old plain-text password successfully matches, it is immediately replaced with a BCrypt hash. This is a migration convenience, not an excuse to keep plain text.</p>
+<h2 class="question">Q74. Are SQL injections prevented?</h2>
+<p>User input is normally passed through JDBC <code>PreparedStatement</code> parameters instead of concatenating it directly into SQL. This prevents classic SQL injection for those queries.</p>
+<h2 class="question">Q75. Does <code>LIKE</code> search create a security issue?</h2>
+<p>The keyword itself is still parameterized, so it is not classic SQL injection. However, <code>%</code> or <code>_</code> typed by a user may act as search wildcards. That affects search behavior, not database command injection. Escaping wildcards could be a future refinement.</p>
+<hr>
+<h1>8. Services and prices questions — Janna focus</h1>
+<h2 class="question">Q76. Why does a service have both base price and base cost?</h2>
+<p>Base price is what the customer pays before option additions. Base cost is the estimated production cost before option additions. Having both allows sales and profit estimation.</p>
+<h2 class="question">Q77. Why do options have both additional price and additional cost?</h2>
+<p>An option can increase both what the customer pays and what the shop spends. For example, DTF printing adds selling price but also adds production cost. Tracking both keeps profit computation meaningful.</p>
+<h2 class="question">Q78. What happens if you remove cost tracking?</h2>
+<p>The system could still compute sales, but it could not estimate production cost or profit. Reports would become revenue-only and less useful for the owner.</p>
+<h2 class="question">Q79. What happens if you remove price options?</h2>
+<p>All orders would use only the base price. This would simplify the system but make it less realistic because printing prices often depend on size, material, or print type.</p>
+<h2 class="question">Q80. What happens when admin edits a service price?</h2>
+<p>New orders use the updated computation. Old orders keep their stored final unit price/cost, so historical orders and reports remain accurate.</p>
+<h2 class="question">Q81. Why can services and options be archived?</h2>
+<p>A shop may stop offering a service or option without wanting to erase old records. Archiving removes it from active selection while preserving history.</p>
+<h2 class="question">Q82. Why validate base price and base cost?</h2>
+<p>Invalid negative or malformed money values would break costing and profit computation. Validation keeps the catalog financially meaningful.</p>
+<hr>
+<h1>9. Customers questions — Errol focus</h1>
+<h2 class="question">Q83. Why do customers not log in?</h2>
+<p>This is a staff-operated shop system, not a customer self-service portal. Customers are records in the system, not account holders.</p>
+<h2 class="question">Q84. What customer validation exists?</h2>
+<p>Customer names must be 2–100 characters. Contact numbers are optional but, if present, must be 7–20 characters using digits, spaces, plus signs, dashes, or parentheses.</p>
+<h2 class="question">Q85. Why validate contact numbers loosely?</h2>
+<p>Different customers may write numbers in different formats. The validation blocks obviously invalid text but still allows common formatting.</p>
+<h2 class="question">Q86. What happens if customer validation is removed?</h2>
+<p>Invalid or unusable records can be saved. This makes orders harder to track and reduces data quality.</p>
+<h2 class="question">Q87. Why allow customer search?</h2>
+<p>Staff need to quickly find repeat customers when creating orders. Search by name is practical for a small shop.</p>
+<h2 class="question">Q88. Why archive a customer instead of deleting them?</h2>
+<p>A customer may have old orders. Archiving preserves order history while hiding inactive customers from active selection.</p>
+<h2 class="question">Q89. What happens if a customer with orders is permanently deleted?</h2>
+<p>The foreign key should normally prevent deletion because orders reference the customer. If constraints were removed, deleting the customer would create orphan or incomplete order records.</p>
+<hr>
+<h1>10. Reports questions — Miguel focus</h1>
+<h2 class="question">Q90. What does the sales report show?</h2>
+<p>It shows total active orders, total sales, payments collected, unpaid balance, estimated production cost, and estimated profit.</p>
+<h2 class="question">Q91. How is total sales computed?</h2>
+<p>SQL sums <code>total_amount</code> for active orders:</p>
+<pre><code>SUM(o.total_amount)</code></pre>
+<h2 class="question">Q92. How is estimated cost computed?</h2>
+<p>SQL sums <code>unit_cost × quantity</code> for active orders:</p>
+<pre><code>SUM(o.unit_cost * o.quantity)</code></pre>
+<h2 class="question">Q93. How is payments collected computed?</h2>
+<p>SQL sums payment rows connected to active orders.</p>
+<h2 class="question">Q94. How is unpaid balance computed in the report?</h2>
+<pre><code>unpaid balance = total sales - payments collected</code></pre>
+<h2 class="question">Q95. How is estimated profit computed?</h2>
+<pre><code>estimated profit = total sales - estimated cost</code></pre>
+<h2 class="question">Q96. Why is it called estimated profit?</h2>
+<p>Because it uses encoded production cost only. It does not include rent, electricity, salary, tax, machine depreciation, ink waste, or other operating expenses.</p>
+<h2 class="question">Q97. Is the report cash-basis or accrual-basis?</h2>
+<p>The profit formula is closer to accrual-style because it uses total sales, not only collected cash. If an order is unpaid, its sale still contributes to estimated profit. A cash-basis report would use collected payments and would need a different cost allocation method.</p>
+<h2 class="question">Q98. What would happen if profit used payments collected instead of total sales?</h2>
+<p>The current report would become more cash-focused, but it would not answer the same question. For partially paid orders, cash collected may be low even though the sale exists. The current report measures estimated profit on sales; collection is shown separately.</p>
+<h2 class="question">Q99. Why exclude archived orders from reports?</h2>
+<p>Archived records are treated as inactive or removed from current operations. Including them would distort current sales unless the owner intentionally wants historical archived data. A future improvement could add report filters.</p>
+<h2 class="question">Q100. Why use SQL aggregation instead of loading all rows into Java?</h2>
+<p>SQL aggregation lets the database compute totals efficiently. Java receives only the summarized result instead of processing every row manually.</p>
+<h2 class="question">Q101. What happens if report SQL is removed?</h2>
+<p>The system would need to load many rows and compute in Java, or reporting would be unavailable. SQL aggregation is efficient and appropriate for totals.</p>
+<hr>
+<h1>11. Security and production-readiness questions</h1>
+<h2 class="question">Q102. Is the system production-ready?</h2>
+<p>Not fully. It is a strong capstone prototype, but production use would require stronger authentication/session handling, hidden password input, secure configuration, audit logs, backups, concurrency testing, deployment hardening, and possibly a GUI or web interface.</p>
+<h2 class="question">Q103. Why is the database password empty?</h2>
+<p>That is the default local XAMPP root setup used for the educational demo. It is not secure for production. A real deployment should use a dedicated database user with a strong password and limited privileges.</p>
+<h2 class="question">Q104. Why is the database configuration hard-coded?</h2>
+<p>It is simple and appropriate for a beginner capstone demo, but not ideal for production. A better system would use environment variables or a secure configuration file outside source control.</p>
+<h2 class="question">Q105. Is the system safe from all security attacks?</h2>
+<p>No system should claim that. We use prepared statements and BCrypt, but there are still limitations such as local database credentials, console password visibility, no full audit trail, and no advanced access control or rate limiting.</p>
+<h2 class="question">Q106. Does the system support many simultaneous staff users?</h2>
+<p>It can connect multiple times, but we did not deeply test concurrent use. The order-creation transaction protects one important multi-step write. However, payment overpayment checks are not using row locks or serializable transactions, so high-concurrency production use would need stronger transaction design.</p>
+<h2 class="question">Q107. What is the biggest security improvement for the future?</h2>
+<p>Use a dedicated database account, remove hard-coded credentials, hide password input properly, add audit logs, and enforce stronger admin approval for account creation.</p>
+<hr>
+<h1>12. Web app bonus questions</h1>
+<h2 class="question">Q108. Why did you make a web app if the scope is Java?</h2>
+<p>It is an extra-mile prototype to help visualize the same business process in a browser. It shows how the system could evolve beyond a console interface.</p>
+<h2 class="question">Q109. Is the web app connected to the same database as Java?</h2>
+<p>No. The web prototype uses separate SQLite database files. The Java app uses MySQL/MariaDB. Their demo totals were aligned for demonstration, but they are not synchronized live.</p>
+<h2 class="question">Q110. Why did the web app use SQLite?</h2>
+<p>SQLite is lightweight and file-based, making the prototype easier to run locally without configuring a separate MySQL schema for the web demo.</p>
+<h2 class="question">Q111. Why is web email verification simulated?</h2>
+<p>A real email service/SMTP account was not configured. The simulation demonstrates the intended flow without sending real email.</p>
+<h2 class="question">Q112. What would be needed to make the web app production-ready?</h2>
+<p>A proper web server, shared database design, secure session handling, real email service, HTTPS, stronger access control, deployment configuration, and more testing.</p>
+<hr>
+<h1>13. “What if we remove or change this?” rapid-fire answers</h1>
+<h2 class="question">Q113. What if we remove or change a design decision?</h2>
+<p>Use the table below as rapid-fire preparation. The safest pattern is: identify the consequence, then explain why the current design exists.</p>
+<table>
+<tr><th>Remove/change</th><th>Consequence</th><th>Best short answer</th></tr>
+<tr><td>Remove service layer</td><td>Business rules scattered/duplicated</td><td>“The service layer keeps validation and computation consistent.”</td></tr>
+<tr><td>Remove repository layer</td><td>SQL mixed into business/UI code</td><td>“The repository isolates JDBC and database access.”</td></tr>
+<tr><td>Remove models</td><td>No type-safe data representation</td><td>“Models make data structured and meaningful.”</td></tr>
+<tr><td>Remove constructor injection</td><td>Hidden dependencies and tight coupling</td><td>“Injection makes dependencies explicit and replaceable.”</td></tr>
+<tr><td>Remove foreign keys</td><td>Orphan/invalid relationships</td><td>“Foreign keys protect referential integrity.”</td></tr>
+<tr><td>Store balance as a column</td><td>Risk of inconsistent totals</td><td>“Balance is derived from payment rows, so we compute it.”</td></tr>
+<tr><td>Remove payments table</td><td>No payment history or installment tracking</td><td>“One order can have many payments.”</td></tr>
+<tr><td>Remove overpayment validation</td><td>Negative balances/refund ambiguity</td><td>“The system rejects overpayment because refunds are not implemented.”</td></tr>
+<tr><td>Remove transaction</td><td>Order/payment partial save risk</td><td>“The transaction makes order and first payment atomic.”</td></tr>
+<tr><td>Remove BCrypt</td><td>Passwords exposed/weak security</td><td>“BCrypt protects stored credentials using salted hashes.”</td></tr>
+<tr><td>Allow public ADMIN registration</td><td>Privilege escalation</td><td>“Public registration is staff-only for safety.”</td></tr>
+<tr><td>Remove archive flags</td><td>Deleting records may damage history</td><td>“Archiving preserves business history while hiding inactive records.”</td></tr>
+<tr><td>Remove unit cost</td><td>No profit estimation</td><td>“Cost is needed to compute estimated profit.”</td></tr>
+<tr><td>Remove final stored order price</td><td>Old orders change when catalog changes</td><td>“Orders preserve the price at time of sale.”</td></tr>
+<tr><td>Remove option matching validation</td><td>Wrong service/option combinations</td><td>“Options must belong to the selected service and correct type.”</td></tr>
+<tr><td>Remove CLAIMED lock</td><td>Completed records can be rewritten</td><td>“Claimed means complete, so status/payment are locked.”</td></tr>
+<tr><td>Allow claim with balance</td><td>Unpaid orders can be completed</td><td>“Full payment is required before claiming.”</td></tr>
+<tr><td>Remove BigDecimal</td><td>Floating-point rounding errors</td><td>“Money requires exact decimal arithmetic.”</td></tr>
+<tr><td>Remove prepared statements</td><td>Higher SQL injection risk</td><td>“Prepared statements bind user input safely.”</td></tr>
+<tr><td>Remove foreign-key protection on delete</td><td>Used records can disappear and corrupt history</td><td>“Delete is for unused/test records; archive is normal.”</td></tr>
+<tr><td>Remove status validation</td><td>Invalid workflow values</td><td>“Only PENDING, PRINTING, READY, and CLAIMED are accepted.”</td></tr>
+<tr><td>Remove customer validation</td><td>Bad/unusable customer records</td><td>“Validation protects data quality.”</td></tr>
+<tr><td>Remove report aggregation</td><td>Manual, inefficient reporting</td><td>“SQL totals are efficient and consistent.”</td></tr>
+<tr><td>Remove role separation</td><td>Staff can access admin powers</td><td>“Roles protect sensitive financial and admin functions.”</td></tr>
+<tr><td>Remove App wiring</td><td>Layers are not connected</td><td>“App.java constructs and injects dependencies.”</td></tr>
+</table>
+<hr>
+<h1>14. Difficult/trap questions and safe answers</h1>
+<h2 class="question">Q114. Your system uses console UI. Isn’t that outdated?</h2>
+<p>“For production, yes, a GUI or web interface would be better. But the capstone objective is to demonstrate Java, JDBC, database design, validation, and 3-tier architecture. The console keeps the focus on those core skills. The web prototype shows that we understand how it could evolve.”</p>
+<h2 class="question">Q115. Why is your profit not exact?</h2>
+<p>“It is intentionally called estimated profit. It uses production cost only. Real net profit needs rent, salaries, electricity, taxes, machine depreciation, and other expenses, which are outside the project scope.”</p>
+<h2 class="question">Q116. Why not store balance for faster reading?</h2>
+<p>“We chose correctness over a small performance optimization. Balance is derived from payments. If stored separately, a correction or deletion could make it inconsistent. For this system size, computing it with SQL is acceptable.”</p>
+<h2 class="question">Q117. Why allow admin to delete payments? Isn’t that dangerous?</h2>
+<p>“It is restricted to admin and blocked after claiming. It is useful for correcting mistaken test or encoding records. However, for real accounting, an audit trail or reversal transaction would be better. We recognize that as a limitation.”</p>
+<h2 class="question">Q118. Why can public users register staff accounts? Isn’t that insecure?</h2>
+<p>“It is controlled because public registration cannot create ADMIN. Still, yes, open staff registration would need approval in production. We kept it as a capstone demonstration of registration and validation.”</p>
+<h2 class="question">Q119. Why are old orders not updated when prices change?</h2>
+<p>“That is intentional. Orders preserve the price and cost at the time they were created. Otherwise, historical billing and profit reports would change whenever catalog prices are edited.”</p>
+<h2 class="question">Q120. Why not use enum types in Java and database?</h2>
+<p>“We use constants and validation for simplicity and compatibility with the group’s schema style. Java enums or database ENUM constraints could improve type strictness and are valid future improvements.”</p>
+<h2 class="question">Q121. Why does permanent deletion sometimes fail?</h2>
+<p>“That is usually foreign-key protection. If a record is already referenced by orders or payments, deleting it would damage historical integrity. Archive is the correct operation for used records.”</p>
+<h2 class="question">Q122. Is that failure a bug?</h2>
+<p>“Not if it is caused by foreign-key protection; that is the database protecting relationships. However, the user-facing message could be clearer, and archive-first rules could be more consistent across modules. That is a known improvement area.”</p>
+<h2 class="question">Q123. Why no inventory system?</h2>
+<p>The group specification focuses on order and costing, not stock management. Inventory requires materials, suppliers, stock-in/stock-out, reorder levels, and waste tracking. That is a separate module and future improvement.</p>
+<h2 class="question">Q124. Why no printed receipts?</h2>
+<p>Receipt layout and printer integration are outside the Java JDBC capstone scope. The data needed for receipts exists, so receipt generation can be added later.</p>
+<h2 class="question">Q125. Why no online payment integration?</h2>
+<p>Online payments require external APIs, webhook validation, secrets, and security compliance. Our payment module records payments manually as encoded by staff, which matches the small-shop capstone scope.</p>
+<h2 class="question">Q126. Why use XAMPP?</h2>
+<p>XAMPP provides an easy local MySQL/MariaDB environment for development and demonstration. It is convenient for students and matches the course environment.</p>
+<h2 class="question">Q127. What happens if XAMPP MySQL is not running?</h2>
+<p>The Java application cannot connect to <code>printing_db_v2</code>, so login and database operations fail. XAMPP MySQL must be started before running the Java app.</p>
+<h2 class="question">Q128. Why does login fail when MySQL is off even if the password is correct?</h2>
+<p>The application cannot reach the database to retrieve the user record, so it cannot verify the password. This is a database availability issue, not wrong credentials. A clearer database error message is a possible improvement.</p>
+<h2 class="question">Q129. Why separate databases for versions?</h2>
+<p>We use isolated database names such as <code>printing_db_v2</code> and <code>printing_db_v3</code> so experiments in one version do not damage another version. This is especially important because Version 3 is a development workspace.</p>
+<h2 class="question">Q130. Why align sample totals in Java and web if they are separate?</h2>
+<p>Only for demonstration clarity. It makes it easier to explain the same business scenario. The systems are not synchronized live.</p>
+<hr>
+<h1>15. Member-specific preparation</h1>
+<h2>Lauren — Orders, pricing, architecture</h2>
+<p>Be ready to explain:</p>
+<ul>
+<li>3-tier architecture using <code>User</code> as an example.</li>
+<li>Why <code>App.java</code> uses constructor injection.</li>
+<li>Order creation flow.</li>
+<li>Price/cost formulas.</li>
+<li>Why order and initial payment use a transaction.</li>
+<li>Why CLAIMED orders are locked.</li>
+<li>Why balance is computed, not stored.</li>
+</ul>
+<p>Possible question: “What is the most important part of your order module?”</p>
+<p>Good answer:</p>
+<p>“The most important part is the combination of validation, computation, and transaction safety. The service validates the customer, service, options, quantity, and payment. It computes final price/cost and total. Then the repository saves the order and initial payment in one transaction so related records do not become partially saved.”</p>
+<h2>Miguel — Reports</h2>
+<p>Be ready to explain:</p>
+<ul>
+<li>SQL aggregation.</li>
+<li>Total sales vs collected payments.</li>
+<li>Balance and profit formulas.</li>
+<li>Why profit is estimated.</li>
+<li>Why archived orders are excluded.</li>
+<li>Cash-basis vs accrual-style interpretation.</li>
+</ul>
+<p>Possible question: “Why is profit PHP 1,720 in the sample?”</p>
+<p>Good answer:</p>
+<p>“Because total sales are PHP 4,400 and estimated production cost is PHP 2,680. Estimated profit is 4,400 minus 2,680, which is PHP 1,720. It is an estimate because only encoded production cost is included.”</p>
+<h2>Jenelyn — Users and login</h2>
+<p>Be ready to explain:</p>
+<ul>
+<li>Login flow.</li>
+<li>BCrypt hashing.</li>
+<li>Registration validation.</li>
+<li>Staff-only public registration.</li>
+<li>Last-admin protection.</li>
+<li>Console password visibility limitation.</li>
+</ul>
+<p>Possible question: “Why can’t public registration create admin?”</p>
+<p>Good answer:</p>
+<p>“That would be privilege escalation. Anyone could create an owner account and control users, services, payments, and reports. Public registration is limited to staff, while admin creation is controlled inside admin account management.”</p>
+<h2>Janna — Services, prices, ERD</h2>
+<p>Be ready to explain:</p>
+<ul>
+<li>ERD relationships.</li>
+<li><code>services</code> vs <code>service_options</code>.</li>
+<li>Base price/cost and add price/cost.</li>
+<li>Why old orders store final price/cost.</li>
+<li>Why one options table is used.</li>
+</ul>
+<p>Possible question: “Why are service options separate from services?”</p>
+<p>Good answer:</p>
+<p>“A service can have many sizes, materials, and print types. Putting them in a separate table avoids repeating service rows and allows each option to have its own additional price and cost.”</p>
+<h2>Arjay — Payments</h2>
+<p>Be ready to explain:</p>
+<ul>
+<li>Payment validation.</li>
+<li>Overpayment protection.</li>
+<li>Payment history.</li>
+<li>Admin correction/delete.</li>
+<li>CLAIMED locking.</li>
+</ul>
+<p>Possible question: “Why not allow overpayment and just treat it as change?”</p>
+<p>Good answer:</p>
+<p>“Because the system does not implement refund or change tracking. Allowing overpayment would create negative balances and ambiguous financial meaning. Rejecting overpayment keeps records simple and consistent.”</p>
+<h2>Errol — Customers and sample showcase</h2>
+<p>Be ready to explain:</p>
+<ul>
+<li>Customer validation.</li>
+<li>Why customers do not log in.</li>
+<li>Customer CRUD/search/archive.</li>
+<li>Demo flow and expected totals.</li>
+</ul>
+<p>Possible question: “Why are customers not users?”</p>
+<p>Good answer:</p>
+<p>“This is a staff-operated shop system. Customers do not directly use the program. Staff or admin encodes customer records and orders on their behalf.”</p>
+<hr>
+<h1>16. Best answering techniques</h1>
+<h2>If you know the answer</h2>
+<p>Use this structure:</p>
+<pre><code>Direct answer → reason/design benefit → example or consequence</code></pre>
+<p>Example:</p>
+<p>“Balance is not stored because it is derived data. It is computed as total minus the sum of payments. This prevents inconsistency when payments are added or corrected.”</p>
+<h2>If you are not sure</h2>
+<p>Do not invent an answer. Say:</p>
+<p>“That is a good question. Based on the current design, my understanding is… but I would need to verify that specific behavior in the code.”</p>
+<h2>If the question exposes a real limitation</h2>
+<p>Do not become defensive. Use this structure:</p>
+<pre><code>Acknowledge → explain current reason → state future improvement</code></pre>
+<p>Example:</p>
+<p>“Yes, that is a limitation. For the capstone we simplified it to keep the scope focused. In a production version, we would improve it by adding an audit trail and stricter transaction locking.”</p>
+<h2>Avoid saying</h2>
+<ul>
+<li>“That is just how it is.”</li>
+<li>“I don’t know.”</li>
+<li>“It is perfect/secure.”</li>
+<li>“That is not important.”</li>
+<li>“We copied it.”</li>
+</ul>
+<h2>Better phrases</h2>
+<ul>
+<li>“That was a design tradeoff.”</li>
+<li>“The reason is data consistency.”</li>
+<li>“The main benefit is separation of concerns.”</li>
+<li>“That is outside the current scope, but it is a valid future improvement.”</li>
+<li>“The database protects the relationship through foreign keys.”</li>
+<li>“The service layer enforces that business rule.”</li>
+</ul>
+<hr>
+<h1>17. Final quick review sheet</h1>
+<p>Remember these core defense points:</p>
+<ol>
+<li><strong>3-tier architecture</strong> separates view, business rules, and database access.</li>
+<li><strong>Prepared statements</strong> reduce SQL injection risk.</li>
+<li><strong>BCrypt</strong> protects stored passwords.</li>
+<li><strong>Transactions</strong> protect order + initial payment consistency.</li>
+<li><strong>Balance is computed</strong> to avoid inconsistent duplicate data.</li>
+<li><strong>Orders store final price/cost</strong> to preserve historical accuracy.</li>
+<li><strong>Payments are separate</strong> because one order can have many payments.</li>
+<li><strong>Overpayment is rejected</strong> because refunds/change are not implemented.</li>
+<li><strong>CLAIMED locks records</strong> because completed transactions should not be rewritten.</li>
+<li><strong>Archive preserves history</strong>; permanent deletion is only for safe/unused records.</li>
+<li><strong>Profit is estimated</strong> because it excludes operating expenses.</li>
+<li><strong>The web app is a bonus prototype</strong>, not the main scope.</li>
+</ol>
+<hr>
+<h1>18. Short mock Q&amp;A drill</h1>
+<p>Practice answering these in under 20 seconds each:</p>
+<ol>
+<li>What is your system?</li>
+<li>Why use 3-tier architecture?</li>
+<li>Why is balance not stored?</li>
+<li>How is unit price computed?</li>
+<li>Why use BigDecimal?</li>
+<li>Why use BCrypt?</li>
+<li>Why separate payments from orders?</li>
+<li>Why use a transaction for order creation?</li>
+<li>Why can’t a balanced order be claimed?</li>
+<li>Why is profit only estimated?</li>
+<li>Why archive instead of delete?</li>
+<li>Why do old orders keep old prices?</li>
+<li>What happens if MySQL is off?</li>
+<li>Why is public registration staff-only?</li>
+<li>What is the web app’s role?</li>
+</ol>
+<p>If you can answer those 15 clearly, you are prepared for most of the Q&amp;A.</p></body></html>

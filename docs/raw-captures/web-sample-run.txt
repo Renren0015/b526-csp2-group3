@@ -1,0 +1,18 @@
+WEB APPLICATION SAMPLE RUN — READ-ONLY OWNER REPORT
+Captured from Version 2 finished solution using the PHP built-in server.
+
+Server URL: http://127.0.0.1:8088
+Homepage loaded: YES
+Order form loaded: YES
+Owner login successful: YES
+Admin report loaded: YES
+
+Report statistics shown in the browser:
+- Orders: 3
+- Sales: PHP 4,400.00
+- Collected: PHP 3,100.00
+- Balance: PHP 1,300.00
+- Cost: PHP 2,680.00
+- Profit: PHP 1,720.00
+
+Expected sample totals: sales PHP 4,400.00, collected PHP 3,100.00, balance PHP 1,300.00, cost PHP 2,680.00, profit PHP 1,720.00.

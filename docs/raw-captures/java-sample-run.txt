@@ -1,0 +1,64 @@
+JAVA CONSOLE SAMPLE RUN — READ-ONLY OWNER REPORT
+Captured from Version 2 finished solution.
+Input sequence: login as owner/admin123, open Sales and Profit Report, logout, exit.
+
+
+==============================================
+DIGITAL PRINTING ORDER AND COSTING SYSTEM
+==============================================
+[1] Login
+[2] Register Staff Account
+[0] Exit
+Choose an option: 
+==============================================
+LOGIN
+==============================================
+Username: Password: Welcome, owner (ADMIN).
+
+==============================================
+ADMIN DASHBOARD - owner
+==============================================
+[1] Manage Customers
+[2] Manage Services and Options
+[3] Manage Orders
+[4] Manage Payments
+[5] Manage User Accounts
+[6] View Sales and Profit Report
+[0] Logout
+Choose an option: 
+==============================================
+SALES AND PROFIT REPORT
+==============================================
+Total Orders       : 3
+Total Sales        : PHP 4400.00
+Payments Collected : PHP 3100.00
+Unpaid Balance     : PHP 1300.00
+Estimated Cost     : PHP 2680.00
+Estimated Profit   : PHP 1720.00
+
+Note: Profit is computed as total sales minus estimated production cost.
+
+Press Enter to continue...
+==============================================
+ADMIN DASHBOARD - owner
+==============================================
+[1] Manage Customers
+[2] Manage Services and Options
+[3] Manage Orders
+[4] Manage Payments
+[5] Manage User Accounts
+[6] View Sales and Profit Report
+[0] Logout
+Choose an option: 
+==============================================
+DIGITAL PRINTING ORDER AND COSTING SYSTEM
+==============================================
+[1] Login
+[2] Register Staff Account
+[0] Exit
+Choose an option: Thank you for using the system. Goodbye!
+
+
+
+
+

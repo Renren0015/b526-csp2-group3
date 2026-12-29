@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Java Console Presentation — Digital Printing Order and Costing System</title>
+<style>
+
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; padding: 0; background: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+.slide { width: 13.333in; height: 7.5in; page-break-after: always; position: relative; overflow: hidden; padding: 0.40in 0.55in 0.36in; background: #f8fafc; color: #0f172a; }
+.slide.dark { background: linear-gradient(135deg,#0f172a 0%,#1e3a8a 68%,#2563eb 100%); color: white; }
+.slide::before { content: "</>"; position: absolute; right: 0.42in; bottom: 0.35in; font-size: 170px; line-height: 1; font-weight: 950; color: rgba(37,99,235,.045); pointer-events: none; }
+.slide.dark::before { color: rgba(255,255,255,.035); }
+.slide.blue { background: linear-gradient(135deg,#eff6ff 0%,#f8fafc 62%,#e0f2fe 100%); }
+h1 { margin: 0 0 0.13in; font-size: 33px; line-height: 1.08; letter-spacing: -0.35px; color: #0f172a; }
+h2 { margin: 0 0 0.12in; font-size: 23px; color: #1e3a8a; }
+h3 { margin: 0 0 8px; font-size: 15px; color: #1e40af; }
+p { margin: 0 0 8px; font-size: 14px; line-height: 1.34; }
+ul { margin: 5px 0 0 18px; padding: 0; }
+li { margin: 4px 0; font-size: 13px; line-height: 1.28; }
+.dark h1, .dark h2, .dark h3, .dark p { color: white; }
+.eyebrow { text-transform: uppercase; letter-spacing: 2px; font-weight: 800; font-size: 11px; color: #2563eb; margin-bottom: 7px; }
+.dark .eyebrow { color: #93c5fd; }
+.speaker { position: absolute; top: 0.28in; right: 0.55in; padding: 7px 12px; border-radius: 999px; background: #dbeafe; color: #1e40af; font-size: 12px; font-weight: 850; border: 1px solid #bfdbfe; }
+.dark .speaker { background: rgba(255,255,255,.14); color: white; border-color: rgba(255,255,255,.25); }
+.footer { position: absolute; bottom: 0.16in; left: 0.55in; right: 0.55in; display: flex; justify-content: space-between; color: #64748b; font-size: 10px; }
+.dark .footer { color: rgba(255,255,255,.68); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 13px; align-items: start; }
+.grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 11px; align-items: start; }
+.wide-left { display: grid; grid-template-columns: 1.18fr .82fr; gap: 15px; align-items: start; }
+.card { background: white; border: 1px solid #dbe4ef; border-radius: 14px; padding: 13px 15px; box-shadow: 0 7px 18px rgba(15,23,42,.06); }
+.card.bluecard { background: #eff6ff; border-color: #bfdbfe; }
+.card.greencard { background: #ecfdf5; border-color: #bbf7d0; }
+.card.orangecard { background: #fff7ed; border-color: #fed7aa; }
+.card.redcard { background: #fef2f2; border-color: #fecaca; }
+.card.purplecard { background: #f5f3ff; border-color: #ddd6fe; }
+.chip { display: inline-block; padding: 6px 10px; margin: 3px 4px 0 0; border-radius: 999px; background: #dbeafe; color: #1e40af; font-weight: 750; font-size: 12px; }
+.dark .chip { background: rgba(255,255,255,.14); color: white; border: 1px solid rgba(255,255,255,.22); }
+pre { margin: 0; background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 12px 13px; font-size: 11.5px; line-height: 1.35; font-family: "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; }
+pre.smallcode { font-size: 10.2px; line-height: 1.28; }
+.code-title { color: #1e40af; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; font-weight: 800; margin: 0 0 5px; }
+.formula { font-family: "SF Mono", Menlo, Consolas, monospace; background: #eff6ff; border-left: 5px solid #2563eb; padding: 9px 12px; border-radius: 8px; font-size: 13px; margin: 7px 0; }
+.tierflow { display: grid; grid-template-columns: 1fr 38px 1fr 38px 1fr; align-items: center; gap: 6px; margin-top: 12px; }
+.tier { border-radius: 15px; padding: 15px; color: white; min-height: 150px; }
+.tier h3 { color: white; font-size: 17px; }
+.tier li { font-size: 12px; }
+.tier1 { background: linear-gradient(160deg,#2563eb,#1d4ed8); }
+.tier2 { background: linear-gradient(160deg,#7c3aed,#5b21b6); }
+.tier3 { background: linear-gradient(160deg,#059669,#047857); }
+.arrow { text-align: center; color: #2563eb; font-size: 34px; font-weight: 900; }
+.metric { text-align: center; padding: 11px 7px; }
+.metric .num { display: block; font-size: 21px; font-weight: 900; color: #1e40af; }
+.metric .label { font-size: 10px; color: #475569; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.checklist li { list-style: none; position: relative; padding-left: 20px; }
+.checklist li:before { content: "✓"; position: absolute; left: 0; color: #059669; font-weight: 900; }
+.xlist li { list-style: none; position: relative; padding-left: 20px; }
+.xlist li:before { content: "!"; position: absolute; left: 2px; color: #d97706; font-weight: 900; }
+.svg-wrap { background: white; border: 1px solid #dbe4ef; border-radius: 14px; padding: 5px; box-shadow: 0 7px 18px rgba(15,23,42,.06); }
+svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+.timeline { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; margin-top: 14px; }
+.person { border-radius: 12px; padding: 10px; background: white; border: 1px solid #dbe4ef; text-align: center; }
+.person .name { font-size: 12px; font-weight: 900; color: #1e40af; }
+.person .topic { font-size: 10px; color: #475569; margin-top: 3px; }
+.note { font-size: 11px; color: #64748b; margin-top: 7px; }
+.pipeline { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr 30px 1fr 30px 1fr; align-items: center; gap: 5px; margin-top: 20px; width: 960px; }
+.pipebox { min-height: 78px; border-radius: 14px; padding: 13px 10px; text-align: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); }
+.pipebox strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.pipebox span { font-size: 10.5px; color: rgba(255,255,255,.75); }
+.pipearrow { color: #93c5fd; font-size: 28px; font-weight: 900; text-align: center; }
+.flowsteps { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-top: 12px; }
+.step { border-radius: 12px; padding: 10px 12px; background: #f1f5f9; border: 1px solid #dbe4ef; }
+.step strong { display: block; color: #1e40af; font-size: 12px; margin-bottom: 3px; }
+.step span { font-size: 11px; color: #475569; }
+.exampleband { margin-top: 12px; border-radius: 14px; padding: 12px 14px; background: linear-gradient(90deg,#eff6ff,#ecfdf5); border: 1px solid #bfdbfe; display: flex; justify-content: space-around; align-items: center; text-align: center; }
+.exampleband .calc { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px; font-weight: 850; color: #0f172a; }
+.exampleband .cap { display: block; font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 800; margin-top: 3px; }
+.minioutput { margin-top: 12px; border-radius: 12px; background: #f8fafc; border: 1px dashed #94a3b8; padding: 10px 12px; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; line-height: 1.35; color: #334155; }
+.teamline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.teamline span { padding: 7px 11px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); font-size: 11px; font-weight: 750; }
+
+</style>
+</head>
+<body>
+<section class="slide dark" id="slide1">
+  <div class="speaker">Opening / Lauren</div>
+  <div class="eyebrow">Group 3 • Capstone Project 2</div>
+  <h1>Digital Printing Order and Costing System</h1>
+
+<p style="font-size:20px; max-width:830px; color:#dbeafe;">A Java console application for customer orders, automatic costing, payment tracking, and owner reports.</p>
+<div style="margin-top:22px;">
+  <span class="chip">Java 17</span><span class="chip">JDBC</span><span class="chip">MySQL/MariaDB</span><span class="chip">Maven</span><span class="chip">3-Tier Architecture</span><span class="chip">BCrypt</span>
+</div>
+<div class="timeline" style="width:860px;">
+  <div class="person"><div class="name">Lauren</div><div class="topic">Orders & Pricing</div></div>
+  <div class="person"><div class="name">Miguel</div><div class="topic">Reports</div></div>
+  <div class="person"><div class="name">Jenelyn</div><div class="topic">Users & Login</div></div>
+  <div class="person"><div class="name">Janna</div><div class="topic">Services & Prices</div></div>
+  <div class="person"><div class="name">Arjay</div><div class="topic">Payments</div></div>
+  <div class="person"><div class="name">Errol</div><div class="topic">Customers</div></div>
+</div>
+<div class="pipeline">
+  <div class="pipebox"><strong>Customer</strong><span>record/contact</span></div><div class="pipearrow">→</div>
+  <div class="pipebox"><strong>Order</strong><span>service + options</span></div><div class="pipearrow">→</div>
+  <div class="pipebox"><strong>Costing</strong><span>automatic computation</span></div><div class="pipearrow">→</div>
+  <div class="pipebox"><strong>Payment</strong><span>balance tracking</span></div><div class="pipearrow">→</div>
+  <div class="pipebox"><strong>Report</strong><span>sales + profit</span></div>
+</div>
+<p class="note" style="color:rgba(255,255,255,.72); margin-top:18px;">Scope note: this presentation focuses on the Java console application. The responsive web app is only a bonus prototype for visualizing the same process.</p>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>1</span></div>
+</section>
+<section class="slide blue" id="slide2">
+  <div class="speaker">Lauren Tejada</div>
+  <div class="eyebrow">Scope overview</div>
+  <h1>System purpose and main flow</h1>
+
+<div class="grid2">
+  <div class="card bluecard">
+    <h3>What the system does</h3>
+    <ul class="checklist">
+      <li>Records customers and printing services.</li>
+      <li>Computes unit price, cost, total, and balance.</li>
+      <li>Tracks order status from PENDING to CLAIMED.</li>
+      <li>Records payments and prevents overpayment.</li>
+      <li>Gives the owner sales and profit reports.</li>
+    </ul>
+  </div>
+  <div class="card greencard">
+    <h3>Main order flow</h3>
+    <p><strong>Customer + service/options + quantity + down payment</strong></p>
+    <div class="formula">Order → Computation → Payment → Production → Claiming</div>
+    <p>Customers do not log in. Staff or owner/admin encodes the transaction.</p>
+  </div>
+</div>
+<div class="grid4" style="margin-top:14px;">
+  <div class="card metric"><span class="num">PENDING</span><span class="label">encoded</span></div>
+  <div class="card metric"><span class="num">PRINTING</span><span class="label">in production</span></div>
+  <div class="card metric"><span class="num">READY</span><span class="label">for pickup</span></div>
+  <div class="card metric"><span class="num">CLAIMED</span><span class="label">completed</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>2</span></div>
+</section>
+<section class="slide " id="slide3">
+  <div class="speaker">Lauren Tejada</div>
+  <div class="eyebrow">Lauren’s architecture explanation</div>
+  <h1>How one entity passes through the layers</h1>
+
+<p>Lauren can use the <strong>User entity</strong> as the clearest example of the 3-tier design:</p>
+<div class="tierflow">
+  <div class="tier tier1"><h3>cliview</h3><ul><li><code>UserView.showLogin()</code></li><li>asks username/password</li><li>prints menus/results</li></ul></div>
+  <div class="arrow">→</div>
+  <div class="tier tier2"><h3>service</h3><ul><li><code>UserServiceImpl.login()</code></li><li>validates input</li><li>checks BCrypt hash</li></ul></div>
+  <div class="arrow">→</div>
+  <div class="tier tier3"><h3>repository</h3><ul><li><code>UserRepositoryImpl</code></li><li>prepared SQL statement</li><li>maps row to <code>User</code></li></ul></div>
+</div>
+<div class="wide-left" style="margin-top:14px;">
+  <div>
+    <div class="code-title">App.java — constructor injection / wiring</div>
+    <pre>UserRepositoryImpl userRepository = new UserRepositoryImpl(dbConnection);
+UserServiceImpl userService = new UserServiceImpl(userRepository);
+this.userView = new UserView(console, userService);</pre>
+  </div>
+  <div class="card purplecard">
+    <h3>Important explanation</h3>
+    <p><code>App.java</code> does not contain business rules or SQL. It wires the repository → service → view so each layer stays focused.</p>
+  </div>
+</div>
+<div class="grid4" style="margin-top:13px;">
+  <div class="card"><h3>Customer</h3><p style="font-size:11px;"><code>CustomerView → CustomerService → CustomerRepository</code></p></div>
+  <div class="card"><h3>Order</h3><p style="font-size:11px;"><code>OrderView → OrderService → OrderRepository</code></p></div>
+  <div class="card"><h3>Payment</h3><p style="font-size:11px;"><code>PaymentView → PaymentService → PaymentRepository</code></p></div>
+  <div class="card"><h3>Report</h3><p style="font-size:11px;"><code>ReportView → ReportService → ReportRepository</code></p></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>3</span></div>
+</section>
+<section class="slide blue" id="slide4">
+  <div class="speaker">Janna Marie Malunes</div>
+  <div class="eyebrow">Database design</div>
+  <h1>Entity Relationship Diagram</h1>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 1160 470" width="100%" height="450">
+  <defs><marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="#2563eb"/></marker></defs>
+  <line x1="215" y1="120" x2="455" y2="180" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+  <line x1="215" y1="355" x2="455" y2="260" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+  <line x1="925" y1="100" x2="705" y2="180" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+  <line x1="925" y1="250" x2="705" y2="230" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+  <line x1="580" y1="320" x2="580" y2="385" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+  <line x1="1025" y1="130" x2="1025" y2="195" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowhead)"/>
+  <rect x="40" y="55" width="175" height="105" rx="13" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="127" y="80" text-anchor="middle" font-size="17" font-weight="800" fill="#1e40af">CUSTOMERS</text>
+  <text x="57" y="106" font-size="12" fill="#0f172a">id PK</text><text x="57" y="126" font-size="12" fill="#0f172a">name</text><text x="57" y="146" font-size="12" fill="#0f172a">contact_number</text>
+  <rect x="40" y="305" width="175" height="120" rx="13" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="127" y="331" text-anchor="middle" font-size="17" font-weight="800" fill="#5b21b6">USERS</text>
+  <text x="57" y="357" font-size="12" fill="#0f172a">id PK</text><text x="57" y="377" font-size="12" fill="#0f172a">username • email</text><text x="57" y="397" font-size="12" fill="#0f172a">password hash • role</text>
+  <rect x="925" y="40" width="205" height="95" rx="13" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="1027" y="65" text-anchor="middle" font-size="17" font-weight="800" fill="#047857">SERVICES</text>
+  <text x="943" y="91" font-size="12" fill="#0f172a">id PK • name</text><text x="943" y="111" font-size="12" fill="#0f172a">base_price • base_cost</text>
+  <rect x="925" y="195" width="205" height="125" rx="13" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+  <text x="1027" y="221" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">SERVICE_OPTIONS</text>
+  <text x="943" y="247" font-size="12" fill="#0f172a">service_id FK • option_type</text><text x="943" y="267" font-size="12" fill="#0f172a">SIZE / MATERIAL / PRINT_TYPE</text><text x="943" y="287" font-size="12" fill="#0f172a">add_price • add_cost</text>
+  <rect x="455" y="130" width="250" height="190" rx="15" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="580" y="159" text-anchor="middle" font-size="19" font-weight="900" fill="#0f172a">ORDERS</text>
+  <text x="473" y="187" font-size="12" fill="#0f172a">customer_id FK • user_id FK</text>
+  <text x="473" y="207" font-size="12" fill="#0f172a">service_id FK + 3 option FKs</text>
+  <text x="473" y="227" font-size="12" fill="#0f172a">quantity • unit_price • unit_cost</text>
+  <text x="473" y="247" font-size="12" fill="#0f172a">total_amount • status</text>
+  <text x="473" y="277" font-size="12" fill="#1e40af">No balance column — computed</text>
+  <rect x="455" y="385" width="250" height="70" rx="13" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="580" y="411" text-anchor="middle" font-size="17" font-weight="800" fill="#b91c1c">PAYMENTS</text>
+  <text x="473" y="436" font-size="12" fill="#0f172a">order_id FK • user_id FK • amount</text>
+</svg>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>4</span></div>
+</section>
+<section class="slide " id="slide5">
+  <div class="speaker">Jenelyn Mae Malunes</div>
+  <div class="eyebrow">Actors and permissions</div>
+  <h1>Use-case diagram</h1>
+
+<div class="svg-wrap">
+<svg viewBox="0 0 1160 450" width="100%" height="430">
+  <circle cx="85" cy="95" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <line x1="85" y1="117" x2="85" y2="175" stroke="#2563eb" stroke-width="3"/><line x1="52" y1="138" x2="118" y2="138" stroke="#2563eb" stroke-width="3"/><line x1="85" y1="175" x2="58" y2="216" stroke="#2563eb" stroke-width="3"/><line x1="85" y1="175" x2="112" y2="216" stroke="#2563eb" stroke-width="3"/>
+  <text x="85" y="242" text-anchor="middle" font-size="17" font-weight="800" fill="#1e40af">Staff</text>
+  <circle cx="1078" cy="95" r="22" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+  <line x1="1078" y1="117" x2="1078" y2="175" stroke="#059669" stroke-width="3"/><line x1="1045" y1="138" x2="1111" y2="138" stroke="#059669" stroke-width="3"/><line x1="1078" y1="175" x2="1051" y2="216" stroke="#059669" stroke-width="3"/><line x1="1078" y1="175" x2="1105" y2="216" stroke="#059669" stroke-width="3"/>
+  <text x="1078" y="242" text-anchor="middle" font-size="17" font-weight="800" fill="#047857">Owner / Admin</text>
+  <rect x="220" y="30" width="705" height="385" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="572" y="57" text-anchor="middle" font-size="16" font-weight="800" fill="#334155">Digital Printing Order and Costing System</text>
+  <ellipse cx="385" cy="105" rx="120" ry="26" fill="#eff6ff" stroke="#2563eb" stroke-width="1.7"/><text x="385" y="110" text-anchor="middle" font-size="13">Register / login</text>
+  <ellipse cx="385" cy="168" rx="120" ry="26" fill="#eff6ff" stroke="#2563eb" stroke-width="1.7"/><text x="385" y="173" text-anchor="middle" font-size="13">Manage customers</text>
+  <ellipse cx="385" cy="231" rx="120" ry="26" fill="#eff6ff" stroke="#2563eb" stroke-width="1.7"/><text x="385" y="236" text-anchor="middle" font-size="13">Create / track orders</text>
+  <ellipse cx="385" cy="294" rx="120" ry="26" fill="#eff6ff" stroke="#2563eb" stroke-width="1.7"/><text x="385" y="299" text-anchor="middle" font-size="13">Record payments</text>
+  <ellipse cx="385" cy="357" rx="120" ry="26" fill="#eff6ff" stroke="#2563eb" stroke-width="1.7"/><text x="385" y="362" text-anchor="middle" font-size="13">View payment history</text>
+  <ellipse cx="745" cy="105" rx="130" ry="26" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="745" y="110" text-anchor="middle" font-size="13">Manage services/options</text>
+  <ellipse cx="745" cy="168" rx="130" ry="26" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="745" y="173" text-anchor="middle" font-size="13">Manage user accounts</text>
+  <ellipse cx="745" cy="231" rx="130" ry="26" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="745" y="236" text-anchor="middle" font-size="13">Correct/delete payments</text>
+  <ellipse cx="745" cy="294" rx="130" ry="26" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="745" y="299" text-anchor="middle" font-size="13">Archive / restore records</text>
+  <ellipse cx="745" cy="357" rx="130" ry="26" fill="#ecfdf5" stroke="#059669" stroke-width="1.7"/><text x="745" y="362" text-anchor="middle" font-size="13">View sales/profit report</text>
+  <line x1="118" y1="138" x2="265" y2="138" stroke="#2563eb" stroke-width="2"/><line x1="118" y1="155" x2="265" y2="231" stroke="#2563eb" stroke-width="2"/><line x1="118" y1="180" x2="265" y2="294" stroke="#2563eb" stroke-width="2"/>
+  <line x1="1045" y1="138" x2="875" y2="138" stroke="#059669" stroke-width="2"/><line x1="1045" y1="155" x2="875" y2="231" stroke="#059669" stroke-width="2"/><line x1="1045" y1="180" x2="875" y2="357" stroke="#059669" stroke-width="2"/>
+</svg>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>5</span></div>
+</section>
+<section class="slide blue" id="slide6">
+  <div class="speaker">Errol Jay De Paz</div>
+  <div class="eyebrow">Expected demonstration</div>
+  <h1>Sample run and showcase data</h1>
+
+<div class="wide-left">
+  <div>
+<pre>Welcome, owner (ADMIN).
+
+SALES AND PROFIT REPORT
+Total Orders       : 3
+Total Sales        : PHP 4400.00
+Payments Collected : PHP 3100.00
+Unpaid Balance     : PHP 1300.00
+Estimated Cost     : PHP 2680.00
+Estimated Profit   : PHP 1720.00</pre>
+  </div>
+  <div>
+    <div class="card greencard">
+      <h3>Sample orders</h3>
+      <ul>
+        <li>T-Shirt × 10 — total PHP 2000.00, balance PHP 1000.00</li>
+        <li>Mug × 12 — total PHP 1800.00, fully paid</li>
+        <li>Sticker × 200 — total PHP 600.00, balance PHP 300.00</li>
+      </ul>
+    </div>
+    <div class="card bluecard" style="margin-top:12px;">
+      <h3>Demo accounts</h3>
+      <p><strong>owner / admin123</strong> — Admin</p>
+      <p><strong>staff01 / staff123</strong> — Staff</p>
+    </div>
+  </div>
+</div>
+<div class="flowsteps">
+  <div class="step"><strong>1. Login</strong><span>show admin and staff role separation</span></div>
+  <div class="step"><strong>2. Catalog</strong><span>show base price/cost plus option additions</span></div>
+  <div class="step"><strong>3. Order/payment</strong><span>show computed total, paid amount, and balance</span></div>
+  <div class="step"><strong>4. Report</strong><span>match the displayed totals with the sample data</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>6</span></div>
+</section>
+<section class="slide " id="slide7">
+  <div class="speaker">Lauren Tejada</div>
+  <div class="eyebrow">Assigned topic 1</div>
+  <h1>Orders and Pricing — order data and flow</h1>
+
+<div class="grid2">
+  <div>
+    <div class="code-title">model/Order.java — important fields</div>
+    <pre>public static final String STATUS_PENDING = &quot;PENDING&quot;;
+public static final String STATUS_PRINTING = &quot;PRINTING&quot;;
+public static final String STATUS_READY = &quot;READY&quot;;
+public static final String STATUS_CLAIMED = &quot;CLAIMED&quot;;
+
+private int customerId;
+private int userId;
+private int serviceId;
+private int sizeOptionId;
+private int materialOptionId;
+private int printOptionId;
+private int quantity;
+private BigDecimal unitPrice;
+private BigDecimal unitCost;
+private BigDecimal totalAmount;
+private String status;</pre>
+  </div>
+  <div>
+    <div class="code-title">cliview/OrderView.java — input flow</div>
+    <pre>int customerId = console.promptInt(&quot;Customer ID&quot;);
+int serviceId = console.promptInt(&quot;Service ID&quot;);
+int sizeId = chooseOption(serviceId, ServiceOption.TYPE_SIZE);
+int materialId = chooseOption(serviceId, ServiceOption.TYPE_MATERIAL);
+int printTypeId = chooseOption(serviceId, ServiceOption.TYPE_PRINT_TYPE);
+int quantity = console.promptInt(&quot;Quantity&quot;);
+BigDecimal initialPayment = console.promptMoney(&quot;Initial payment/down payment&quot;);</pre>
+  </div>
+</div>
+<div class="card bluecard" style="margin-top:13px;">
+  <h3>Explanation cue</h3>
+  <p>The view only gathers input. It does not decide the final business rules. Validation and computation are passed to the service layer.</p>
+</div>
+<div class="flowsteps">
+  <div class="step"><strong>1. Input</strong><span>customer, service, options, quantity, down payment</span></div>
+  <div class="step"><strong>2. Validation</strong><span>active records, matching options, valid quantity/payment</span></div>
+  <div class="step"><strong>3. Computation</strong><span>unit price, unit cost, total, starting balance</span></div>
+  <div class="step"><strong>4. Persistence</strong><span>order + initial payment in one transaction</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>7</span></div>
+</section>
+<section class="slide " id="slide8">
+  <div class="speaker">Lauren Tejada</div>
+  <div class="eyebrow">Assigned topic 1</div>
+  <h1>Orders and Pricing — computation and transaction</h1>
+
+<div class="grid2">
+  <div>
+    <div class="code-title">service/OrderServiceImpl.java</div>
+    <pre class="smallcode">BigDecimal unitPrice = catalogService.computeUnitPrice(
+    service, size, material, printType);
+BigDecimal unitCost = catalogService.computeUnitCost(
+    service, size, material, printType);
+BigDecimal totalAmount = unitPrice
+    .multiply(BigDecimal.valueOf(quantity)).setScale(2);
+
+if (initialPayment.compareTo(totalAmount) &gt; 0) {
+    System.out.println(&quot;Validation Error: Initial payment cannot be greater than the total amount.&quot;);
+    return -1;
+}</pre>
+  </div>
+  <div>
+    <div class="code-title">repository/OrderRepositoryImpl.java — transaction</div>
+    <pre>conn.setAutoCommit(false);
+// insert order
+// insert initial payment if greater than zero
+conn.commit();
+
+// if either insert fails:
+conn.rollback();</pre>
+  </div>
+</div>
+<div class="grid3" style="margin-top:13px;">
+  <div class="card bluecard"><h3>Unit price</h3><p>service base price + size + material + print type additions</p></div>
+  <div class="card greencard"><h3>Total</h3><p>unit price × quantity</p></div>
+  <div class="card orangecard"><h3>Balance</h3><p>total amount − sum of payments</p></div>
+</div>
+<div class="exampleband">
+  <div><span class="calc">150 + 50 = 200</span><span class="cap">unit price</span></div>
+  <div><span class="calc">200 × 10 = 2000</span><span class="cap">order total</span></div>
+  <div><span class="calc">2000 − 1000 = 1000</span><span class="cap">starting balance</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>8</span></div>
+</section>
+<section class="slide " id="slide9">
+  <div class="speaker">JOYSIS Miguel Llanes</div>
+  <div class="eyebrow">Assigned topic 2</div>
+  <h1>Reports — SQL totals and computation</h1>
+
+<div class="wide-left">
+  <div>
+    <div class="code-title">repository/ReportRepositoryImpl.java</div>
+    <pre class="smallcode">SELECT COUNT(o.id) AS total_orders,
+COALESCE(SUM(o.total_amount), 0) AS total_sales,
+COALESCE(SUM(o.unit_cost * o.quantity), 0) AS estimated_cost,
+(SELECT COALESCE(SUM(p.amount), 0)
+ FROM payments p JOIN orders po ON po.id = p.order_id
+ WHERE po.is_archived = 0) AS payments_collected
+FROM orders o
+WHERE o.is_archived = 0</pre>
+  </div>
+  <div>
+    <div class="code-title">computed in Java</div>
+    <pre>unpaidBalance = totalSales - paymentsCollected
+estimatedProfit = totalSales - estimatedCost</pre>
+    <div class="card greencard" style="margin-top:12px;">
+      <h3>Why SQL + Java?</h3>
+      <p>SQL totals the database rows. Java converts those totals into a <code>SalesReport</code> object for display.</p>
+    </div>
+  </div>
+</div>
+<div class="flowsteps">
+  <div class="step"><strong>1. Filter</strong><span>active orders only: <code>is_archived = 0</code></span></div>
+  <div class="step"><strong>2. Total sales</strong><span>sum order total amounts</span></div>
+  <div class="step"><strong>3. Total payments</strong><span>sum payment rows connected to active orders</span></div>
+  <div class="step"><strong>4. Derive</strong><span>balance and profit in Java</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>9</span></div>
+</section>
+<section class="slide blue" id="slide10">
+  <div class="speaker">JOYSIS Miguel Llanes</div>
+  <div class="eyebrow">Assigned topic 2</div>
+  <h1>Reports — owner output</h1>
+
+<div class="grid2">
+  <div>
+    <div class="code-title">cliview/ReportView.java</div>
+    <pre class="smallcode">SalesReport report = reportService.generateSalesReport();
+
+System.out.println(&quot;Total Orders       : &quot; + report.getTotalOrders());
+System.out.println(&quot;Total Sales        : &quot; + console.money(report.getTotalSales()));
+System.out.println(&quot;Payments Collected : &quot; + console.money(report.getPaymentsCollected()));
+System.out.println(&quot;Unpaid Balance     : &quot; + console.money(report.getUnpaidBalance()));
+System.out.println(&quot;Estimated Cost     : &quot; + console.money(report.getEstimatedCost()));
+System.out.println(&quot;Estimated Profit   : &quot; + console.money(report.getEstimatedProfit()));</pre>
+  </div>
+  <div>
+<pre>Total Orders       : 3
+Total Sales        : PHP 4400.00
+Payments Collected : PHP 3100.00
+Unpaid Balance     : PHP 1300.00
+Estimated Cost     : PHP 2680.00
+Estimated Profit   : PHP 1720.00</pre>
+    <p class="note">Profit is an estimate because it uses encoded production cost only.</p>
+  </div>
+</div>
+<div class="exampleband">
+  <div><span class="calc">4400 − 3100 = 1300</span><span class="cap">unpaid balance</span></div>
+  <div><span class="calc">4400 − 2680 = 1720</span><span class="cap">estimated profit</span></div>
+  <div><span class="calc">3100 / 4400 ≈ 70%</span><span class="cap">collection progress</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>10</span></div>
+</section>
+<section class="slide " id="slide11">
+  <div class="speaker">JOYSIS Jenelyn Mae Malunes</div>
+  <div class="eyebrow">Assigned topic 3</div>
+  <h1>Users and Login — security and validation</h1>
+
+<div class="grid2">
+  <div>
+    <div class="code-title">service/UserServiceImpl.java — login</div>
+    <pre class="smallcode">User user = userRepository.findByUsername(username.trim());
+if (user == null || user.isArchived()) {
+    System.out.println(&quot;Login failed: Invalid username or password.&quot;);
+    return null;
+}
+
+if (storedPassword != null &amp;&amp; storedPassword.startsWith(&quot;$2&quot;)) {
+    passwordMatches = BCrypt.checkpw(password, storedPassword);
+}</pre>
+  </div>
+  <div>
+    <div class="code-title">registration rules</div>
+    <pre class="smallcode">if (!isValidUsername(username)) ...
+if (!isValidEmail(email)) ...
+if (!isValidPassword(password)) ...
+if (!password.equals(confirmPassword)) ...
+if (userRepository.usernameExists(username)) ...
+if (userRepository.emailExists(email)) ...
+
+user.setPassword(BCrypt.hashpw(password, BCrypt.gensalt()));</pre>
+  </div>
+</div>
+<div class="card purplecard" style="margin-top:13px;"><h3>Security point</h3><p>Passwords are stored as BCrypt hashes, not plain text. Public registration creates STAFF only.</p></div>
+<div class="flowsteps">
+  <div class="step"><strong>Login input</strong><span>username + password from UserView</span></div>
+  <div class="step"><strong>Find account</strong><span>prepared SELECT by username</span></div>
+  <div class="step"><strong>Verify hash</strong><span>BCrypt.checkpw(password, storedHash)</span></div>
+  <div class="step"><strong>Route role</strong><span>ADMIN dashboard or STAFF dashboard</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>11</span></div>
+</section>
+<section class="slide " id="slide12">
+  <div class="speaker">JOYSIS Janna Marie Malunes</div>
+  <div class="eyebrow">Assigned topic 4</div>
+  <h1>Services and Prices — catalog and computation</h1>
+
+<div class="grid2">
+  <div>
+    <div class="code-title">model/Service.java + ServiceOption.java</div>
+    <pre>// Service
+private String name;
+private BigDecimal basePrice;
+private BigDecimal baseCost;
+
+// ServiceOption
+private int serviceId;
+private String optionType; // SIZE, MATERIAL, PRINT_TYPE
+private String name;
+private BigDecimal addPrice;
+private BigDecimal addCost;</pre>
+  </div>
+  <div>
+    <div class="code-title">service/CatalogServiceImpl.java</div>
+    <pre>return service.getBasePrice()
+    .add(size.getAddPrice())
+    .add(material.getAddPrice())
+    .add(printType.getAddPrice())
+    .setScale(2);</pre>
+  </div>
+</div>
+<div class="card greencard" style="margin-top:13px;">
+  <h3>Example</h3>
+  <p>T-Shirt base price PHP 150.00 + DTF addition PHP 50.00 = <strong>PHP 200.00 final unit price</strong>.</p>
+</div>
+<div class="minioutput">Service #1: T-Shirt Printing | Base Price PHP 150.00 | Base Cost PHP 100.00<br>
+&nbsp;&nbsp;Option #1 [SIZE] Large | +PHP 0.00 price | +PHP 0.00 cost<br>
+&nbsp;&nbsp;Option #3 [PRINT_TYPE] DTF | +PHP 50.00 price | +PHP 30.00 cost</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>12</span></div>
+</section>
+<section class="slide blue" id="slide13">
+  <div class="speaker">JOYSIS Arjay Bermejo</div>
+  <div class="eyebrow">Assigned topic 5</div>
+  <h1>Payments — overpayment protection</h1>
+
+<div class="wide-left">
+  <div>
+    <div class="code-title">service/PaymentServiceImpl.java</div>
+    <pre class="smallcode">Order order = orderRepository.findById(orderId);
+if (!isOrderOpenForPayment(order)) {
+    return false;
+}
+if (!isValidPositiveMoney(amount)) {
+    System.out.println(&quot;Validation Error: Payment amount must be greater than zero.&quot;);
+    return false;
+}
+
+amount = amount.setScale(2);
+if (amount.compareTo(order.getBalance()) &gt; 0) {
+    System.out.println(&quot;Validation Error: Payment cannot be greater than the remaining balance.&quot;);
+    return false;
+}</pre>
+  </div>
+  <div>
+    <div class="card redcard">
+      <h3>Protected payment rules</h3>
+      <ul class="checklist">
+        <li>Payment must be positive.</li>
+        <li>Payment cannot exceed balance.</li>
+        <li>CLAIMED orders are locked.</li>
+        <li>Admin correction cannot create overpayment.</li>
+      </ul>
+    </div>
+    <div class="code-title" style="margin-top:12px;">repository/PaymentRepositoryImpl.java</div>
+    <pre>INSERT INTO payments (order_id, user_id, amount)
+VALUES (?, ?, ?)</pre>
+  </div>
+</div>
+<div class="flowsteps">
+  <div class="step"><strong>1. Load order</strong><span>check active status and current balance</span></div>
+  <div class="step"><strong>2. Validate</strong><span>positive amount, two decimals, no overpayment</span></div>
+  <div class="step"><strong>3. Insert</strong><span>prepared INSERT into payments</span></div>
+  <div class="step"><strong>4. Recompute</strong><span>paid amount and balance come from payment rows</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>13</span></div>
+</section>
+<section class="slide " id="slide14">
+  <div class="speaker">JOYSIS Errol Jay De Paz</div>
+  <div class="eyebrow">Assigned topic 6</div>
+  <h1>Customers — validation and CRUD</h1>
+
+<div class="grid2">
+  <div>
+    <div class="code-title">service/CustomerServiceImpl.java</div>
+    <pre class="smallcode">if (name == null || name.trim().length() &lt; 2
+        || name.trim().length() &gt; 100) {
+    System.out.println(&quot;Validation Error: Customer name must be 2-100 characters.&quot;);
+    return false;
+}
+if (contactNumber != null
+        &amp;&amp; !contactNumber.matches(&quot;^[0-9+()\\-\\s]{7,20}$&quot;)) {
+    System.out.println(&quot;Validation Error: Contact number must be 7-20 characters.&quot;);
+    return false;
+}</pre>
+  </div>
+  <div>
+    <div class="code-title">repository/CustomerRepositoryImpl.java</div>
+    <pre class="smallcode">INSERT INTO customers (name, contact_number)
+VALUES (?, ?)
+
+SELECT id, name, contact_number, is_archived
+FROM customers
+WHERE is_archived = ? AND name LIKE ?
+ORDER BY name</pre>
+  </div>
+</div>
+<div class="card bluecard" style="margin-top:13px;"><h3>Customer operations</h3><p>Add, view, search, update, archive/restore/delete. Customers do not log in; staff manages their records.</p></div>
+<div class="flowsteps">
+  <div class="step"><strong>Create</strong><span>validate name/contact before INSERT</span></div>
+  <div class="step"><strong>Use</strong><span>select customer when creating an order</span></div>
+  <div class="step"><strong>Archive</strong><span>hide inactive record without deleting history</span></div>
+  <div class="step"><strong>Restore/Delete</strong><span>admin maintenance when appropriate</span></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>14</span></div>
+</section>
+<section class="slide blue" id="slide15">
+  <div class="speaker">Group</div>
+  <div class="eyebrow">System boundaries</div>
+  <h1>Scope and limitations</h1>
+
+<div class="grid2">
+  <div class="card greencard">
+    <h3>Scope</h3>
+    <ul class="checklist">
+      <li>Java console interface</li>
+      <li>Customer, service, order, payment records</li>
+      <li>Automatic costing and balance computation</li>
+      <li>Role-based staff/admin access</li>
+      <li>Sales and profit reporting</li>
+      <li>Archive/restore/delete administration</li>
+    </ul>
+  </div>
+  <div class="card redcard">
+    <h3>Limitations</h3>
+    <ul class="xlist">
+      <li>No GUI windows or printed receipts</li>
+      <li>No inventory or supplier management</li>
+      <li>Profit excludes rent, salary, electricity, and tax</li>
+      <li>Console passwords may be visible while typing</li>
+      <li>Designed for one local MySQL/MariaDB server</li>
+      <li>Web app is only an extra prototype, not the main scope</li>
+    </ul>
+  </div>
+</div>
+<div class="grid4" style="margin-top:13px;">
+  <div class="card"><h3>Possible upgrade</h3><p style="font-size:11px;">Graphical user interface or full web deployment</p></div>
+  <div class="card"><h3>Possible upgrade</h3><p style="font-size:11px;">Inventory and supplier tracking</p></div>
+  <div class="card"><h3>Possible upgrade</h3><p style="font-size:11px;">Official receipts and printable reports</p></div>
+  <div class="card"><h3>Possible upgrade</h3><p style="font-size:11px;">Complete expense and accounting module</p></div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>15</span></div>
+</section>
+<section class="slide dark" id="slide16">
+  <div class="speaker">All members</div>
+  <div class="eyebrow">Closing</div>
+  <h1>Conclusion</h1>
+
+<div class="grid2" style="margin-top:10px;">
+  <div>
+    <h3>What the Java project demonstrates</h3>
+    <ul>
+      <li>3-tier architecture and constructor injection</li>
+      <li>Normalized relational database design</li>
+      <li>Prepared SQL statements and transactions</li>
+      <li>Automatic computation and validation</li>
+      <li>Role-based access and business-rule protection</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Bonus / extra mile</h3>
+    <p>A responsive web prototype also exists to help visualize the same system in a browser, but it is outside the main Java presentation scope.</p>
+    <div style="margin-top:18px; padding:16px; border-radius:15px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22);">
+      <strong>Organized orders. Accurate costing. Safer payments. Useful reports.</strong>
+    </div>
+    <div class="teamline">
+      <span>Lauren — Orders/Pricing</span><span>Miguel — Reports</span><span>Jenelyn — Users/Login</span>
+      <span>Janna — Services/Prices</span><span>Arjay — Payments</span><span>Errol — Customers</span>
+    </div>
+  </div>
+</div>
+
+  <div class="footer"><span>Digital Printing Order and Costing System — Java Console</span><span>16</span></div>
+</section>
+</body>
+</html>
